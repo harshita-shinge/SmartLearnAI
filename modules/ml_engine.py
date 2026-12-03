@@ -1,4 +1,6 @@
 
+import json
+from pathlib import Path
 import joblib
 import pandas as pd
 
@@ -79,3 +81,30 @@ def predict_next_score(previous_average, last_score, score_trend, attempts):
     prediction = max(0, min(100, prediction))
 
     return round(float(prediction), 2)
+
+def analyze_student_progress(student_id):
+
+    data_file = Path("data/quiz_attempts.json")
+
+    with open(data_file, "r") as file:
+        attempts = json.load(file)
+
+    student_attempts = [
+        attempt for attempt in attempts
+        if attempt["student_id"] == student_id
+    ]
+
+    if not student_attempts:
+        return {"message": "No quiz attempts found for this student."}
+
+    performance = analyze_topic_performance(student_attempts)
+
+    weak_topics = get_weak_topics(performance)
+
+    recommendations = generate_recommendations(weak_topics)
+
+    return {
+        "performance": performance,
+        "weak_topics": weak_topics,
+        "recommendations": recommendations
+    }

@@ -1,3 +1,5 @@
+from modules.attempt_tracker import save_attempt
+
 
 def evaluate_quiz(questions, student_answers):
 
@@ -8,7 +10,6 @@ def evaluate_quiz(questions, student_answers):
     for index, question in enumerate(questions):
 
         correct_answer = question["correct_answer"]
-
         student_answer = student_answers.get(index)
 
         if student_answer is None:
@@ -22,10 +23,7 @@ def evaluate_quiz(questions, student_answers):
 
     total = len(questions)
 
-    if total > 0:
-        percentage = (correct / total) * 100
-    else:
-        percentage = 0
+    percentage = (correct / total) * 100 if total > 0 else 0
 
     results = {
         "correct": correct,
@@ -34,5 +32,24 @@ def evaluate_quiz(questions, student_answers):
         "total": total,
         "percentage": round(percentage, 2)
     }
+
+    return results
+
+
+def evaluate_and_save_quiz(
+    questions,
+    student_answers,
+    student_id,
+    topic
+):
+
+    results = evaluate_quiz(questions, student_answers)
+
+    if results["total"] > 0:
+        save_attempt(
+            student_id,
+            topic,
+            results["percentage"]
+        )
 
     return results

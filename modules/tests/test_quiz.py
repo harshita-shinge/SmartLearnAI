@@ -1,5 +1,5 @@
 
-from modules.quiz import evaluate_quiz
+from modules.quiz import evaluate_and_save_quiz
 
 questions = [
 
@@ -29,7 +29,12 @@ student_answers = {
     2: "C"
 }
 
-result = evaluate_quiz(questions, student_answers)
+result = evaluate_and_save_quiz(
+    questions=questions,
+    student_answers=student_answers,
+    student_id="STU_TEST",
+    topic="Python"
+)
 
 print("QUIZ RESULTS")
 print("------------------")
