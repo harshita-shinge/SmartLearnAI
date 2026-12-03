@@ -1,8 +1,8 @@
-__pycache__/
-*.py[cod]
-
 .venv/
-
+__pycache__/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
+data/*.db
+*.py[cod]
