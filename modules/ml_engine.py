@@ -1,0 +1,60 @@
+def analyze_topic_performance(attempts):
+
+    topic_scores = {}
+
+    for attempt in attempts:
+
+        topic = attempt["topic"]
+        score = attempt["percentage"]
+
+        if topic not in topic_scores:
+            topic_scores[topic] = []
+
+        topic_scores[topic].append(score)
+
+    results = {}
+
+    for topic, scores in topic_scores.items():
+
+        average = sum(scores) / len(scores)
+
+        if average < 50:
+            performance = "Weak"
+
+        elif average < 75:
+            performance = "Needs Revision"
+
+        else:
+            performance = "Strong"
+
+        results[topic] = {
+            "average_score": round(average, 2),
+            "performance": performance
+        }
+
+    return results
+
+
+def get_weak_topics(performance_results):
+
+    weak_topics = []
+
+    for topic, details in performance_results.items():
+
+        if details["performance"] == "Weak":
+            weak_topics.append(topic)
+
+    return weak_topics
+
+
+def generate_recommendations(weak_topics):
+
+    recommendations = {}
+
+    for topic in weak_topics:
+
+        recommendations[topic] = (
+            "Revise the fundamentals and attempt another practice quiz."
+        )
+
+    return recommendations
