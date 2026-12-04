@@ -1,4 +1,3 @@
-import json
 import joblib
 import os
 
@@ -7,21 +6,44 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error
 
 from modules.data_preparation import prepare_training_data
+from smart_learning_app import database
 
 
-# Load quiz attempts
-with open("data/quiz_attempts.json", "r") as file:
-    attempts = json.load(file)
+# Fetch quiz attempts from the shared SQLite database
+conn = database.get_connection()
+
+try:
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT
+            student_id,
+            topic,
+            percentage,
+            attempted_at
+        FROM quiz_attempts
+        WHERE typeof(student_id) = 'integer'
+        ORDER BY attempted_at
+    """)
+
+    attempts = [dict(row) for row in cursor.fetchall()]
+
+finally:
+    conn.close()
+
+
+print("Quiz attempts fetched:", len(attempts))
 
 
 # Prepare training data
 df = prepare_training_data(attempts)
 
+print("Training records generated:", len(df))
+
+
 if len(df) < 20:
-    print("Not enough training records.")
-    print("Available records:", len(df))
-    print("Please collect more quiz attempts.")
-    exit()
+    print("Not enough training records to train a reliable model.")
+    print("Please collect more genuine quiz attempts.")
+    raise SystemExit
 
 
 # Separate features and target
@@ -34,7 +56,10 @@ y = df["next_score"]
 
 # Split dataset
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
 )
 
 

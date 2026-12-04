@@ -5,6 +5,10 @@ def prepare_training_data(attempts):
 
     df = pd.DataFrame(attempts)
 
+    # Support both SQLite and older JSON field names
+    if "attempted_at" in df.columns:
+        df = df.rename(columns={"attempted_at": "attempt_date"})
+
     required_columns = [
         "student_id",
         "topic",
@@ -16,8 +20,8 @@ def prepare_training_data(attempts):
         raise ValueError("Missing required quiz attempt fields.")
 
     df["attempt_date"] = pd.to_datetime(
-    df["attempt_date"],
-    format="mixed"
+        df["attempt_date"],
+        format="mixed"
     )
 
     df = df.sort_values(

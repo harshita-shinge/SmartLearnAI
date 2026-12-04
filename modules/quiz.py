@@ -1,54 +1,124 @@
-from modules.attempt_tracker import save_attempt
+"""
+Quiz evaluation.
+
+Single Responsibility split:
+  - `QuizEvaluator`       = pure grading math (no I/O)
+  - `QuizAttemptRecorder` = persistence orchestration (I/O)
+
+`evaluate_quiz` and `evaluate_and_save_quiz` remain as thin module-level
+wrappers so all existing imports and tests keep working unchanged.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List
+
+from modules.attempt_tracker import (
+    AttemptRepository,
+    SqliteAttemptRepository,
+)
 
 
-def evaluate_quiz(questions, student_answers):
+# --- Result model -----------------------------------------------------------
 
-    correct = 0
-    incorrect = 0
-    unanswered = 0
+@dataclass(frozen=True)
+class QuizResult:
+    """Immutable outcome of grading one quiz submission."""
 
-    for index, question in enumerate(questions):
+    correct: int
+    incorrect: int
+    unanswered: int
+    total: int
 
-        correct_answer = question["correct_answer"]
-        student_answer = student_answers.get(index)
+    @property
+    def percentage(self) -> float:
+        return round((self.correct / self.total) * 100 if self.total else 0, 2)
 
-        if student_answer is None:
-            unanswered += 1
+    def as_dict(self) -> Dict:
+        return {
+            "correct": self.correct,
+            "incorrect": self.incorrect,
+            "unanswered": self.unanswered,
+            "total": self.total,
+            "percentage": self.percentage,
+        }
 
-        elif student_answer == correct_answer:
-            correct += 1
 
-        else:
-            incorrect += 1
+# --- Pure grading logic (no I/O) --------------------------------------------
 
-    total = len(questions)
+class QuizEvaluator:
+    """Grades a quiz submission against its answer key."""
 
-    percentage = (correct / total) * 100 if total > 0 else 0
+    def evaluate(
+        self,
+        questions: List[Dict],
+        student_answers: Dict[int, str],
+    ) -> QuizResult:
+        correct = incorrect = unanswered = 0
 
-    results = {
-        "correct": correct,
-        "incorrect": incorrect,
-        "unanswered": unanswered,
-        "total": total,
-        "percentage": round(percentage, 2)
-    }
+        for index, question in enumerate(questions):
+            correct_answer = question["correct_answer"]
+            student_answer = student_answers.get(index)
 
-    return results
+            if student_answer is None:
+                unanswered += 1
+            elif student_answer == correct_answer:
+                correct += 1
+            else:
+                incorrect += 1
 
-def evaluate_and_save_quiz(
-    questions,
-    student_answers,
-    student_id,
-    topic
-):
-    results = evaluate_quiz(questions, student_answers)
-
-    if results["total"] > 0:
-        save_attempt(
-            student_id,
-            topic,
-            results["correct"],
-            results["total"]
+        return QuizResult(
+            correct=correct,
+            incorrect=incorrect,
+            unanswered=unanswered,
+            total=len(questions),
         )
 
-    return results
+
+# --- Persistence orchestration ----------------------------------------------
+
+class QuizAttemptRecorder:
+    """Grades a quiz, then saves the attempt through a repository."""
+
+    def __init__(self, repository: AttemptRepository) -> None:
+        self._repository = repository
+
+    def evaluate_and_save(
+        self,
+        questions: List[Dict],
+        student_answers: Dict[int, str],
+        student_id: int,
+        topic: str,
+    ) -> QuizResult:
+        result = QuizEvaluator().evaluate(questions, student_answers)
+
+        if result.total > 0:
+            self._repository.save_attempt(
+                student_id,
+                topic,
+                result.correct,
+                result.total,
+            )
+
+        return result
+
+
+# --- Backward-compatible module-level API ------------------------------------
+
+def evaluate_quiz(questions: List[Dict], student_answers: Dict[int, str]) -> Dict:
+    """Grade a quiz submission and return a plain-dict result."""
+    return QuizEvaluator().evaluate(questions, student_answers).as_dict()
+
+
+def evaluate_and_save_quiz(
+    questions: List[Dict],
+    student_answers: Dict[int, str],
+    student_id: int,
+    topic: str,
+) -> Dict:
+    """Grade, persist the attempt, and return a plain-dict result."""
+    result = QuizAttemptRecorder(SqliteAttemptRepository()).evaluate_and_save(
+        questions, student_answers, student_id, topic
+    )
+    return result.as_dict()
