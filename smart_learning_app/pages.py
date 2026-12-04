@@ -1,0 +1,290 @@
+"""
+Page renderers for Learnova AI.
+
+Each page is a self-contained function taking the logged-in student,
+so adding a page means writing one function and registering it —
+no more elif chain in the router (Open/Closed).
+"""
+
+
+from __future__ import annotations
+
+from modules.performance import PerformanceDashboard
+
+import streamlit as st
+
+import plotly.express as px
+
+from modules.quiz import evaluate_and_save_quiz
+from smart_learning_app import database
+
+# Reused demo question bank for the Quiz Generator page
+DEMO_QUESTIONS = [
+    {
+        "question": "What does AI stand for?",
+        "options": ["Artificial Intelligence", "Automatic Internet", "Advanced Input", "None"],
+        "correct_answer": "Artificial Intelligence",
+    },
+    {
+        "question": "Which language is commonly used in AI?",
+        "options": ["HTML", "Python", "CSS", "SQL"],
+        "correct_answer": "Python",
+    },
+    {
+        "question": "What is Machine Learning?",
+        "options": [
+            "A programming language",
+            "A type of database",
+            "A subset of AI",
+            "An operating system",
+        ],
+        "correct_answer": "A subset of AI",
+    },
+]
+
+
+# --- Dashboard -----------------------------------------------------------------
+
+def render_dashboard(student):
+    st.title("🎓 Student Dashboard")
+    st.subheader(f"Welcome back, {student['name']}!")
+    st.write("Your Personalized Smart Learning Companion")
+    st.info("Explore your learning tools using the sidebar.")
+
+    col1, col2 = st.columns(2)
+    col1.metric("Student Account", "Active")
+    col2.metric("Learning Platform", "Learnova AI")
+
+
+# --- My Profile -----------------------------------------------------------------
+
+def render_profile(student):
+    st.title("👤 My Student Profile")
+    st.write("Update your personal and academic information.")
+
+    with st.form("profile_form"):
+        st.subheader("Personal Information")
+
+        name = st.text_input("Full Name", value=student.get("name") or "")
+        st.text_input(
+            "Email Address",
+            value=student.get("email") or "",
+            disabled=True,
+        )
+        mobile = st.text_input(
+            "Mobile Number", value=student.get("mobile_number") or ""
+        )
+        age = st.text_input("Age", value=str(student.get("age") or ""))
+        dob = st.text_input(
+            "Date of Birth (DD-MM-YYYY)",
+            value=student.get("date_of_birth") or "",
+        )
+
+        st.subheader("Academic Information")
+
+        class_year = st.text_input(
+            "Class / Year", value=student.get("class_year") or ""
+        )
+        stream = st.text_input("Stream", value=student.get("stream") or "")
+        course = st.text_input(
+            "Course / Branch", value=student.get("course") or ""
+        )
+        institution = st.text_input(
+            "College / School Name", value=student.get("institution") or ""
+        )
+        roll_number = st.text_input(
+            "Roll Number", value=student.get("roll_number") or ""
+        )
+
+        submitted = st.form_submit_button("Save Profile")
+
+    if not submitted:
+        return
+
+    if not name.strip():
+        st.error("Please enter your full name.")
+        return
+
+    if age.strip() and not age.strip().isdigit():
+        st.error("Please enter a valid age.")
+        return
+
+    updated_student = database.update_student_profile(
+        student["id"],
+        name.strip(),
+        int(age) if age.strip() else None,
+        course.strip(),
+        mobile.strip(),
+        class_year.strip(),
+        stream.strip(),
+        institution.strip(),
+        roll_number.strip(),
+        dob.strip(),
+    )
+
+    if updated_student:
+        st.session_state.logged_in_student = dict(updated_student)
+        st.success("Profile updated successfully!")
+    else:
+        st.error("Unable to update profile.")
+
+
+# --- Placeholder pages ------------------------------------------------------------
+
+def render_ai_tutor(student):
+    st.title("🤖 AI Tutor")
+    st.write("Your personal AI learning assistant.")
+    st.info("AI Tutor functionality will be connected here.")
+
+
+def render_study_materials(student):
+    st.title("📚 Study Materials")
+    st.write("Access and manage your study materials.")
+    st.info("Study Materials functionality will be connected here.")
+
+
+def render_study_planner(student):
+    st.title("📅 Study Planner")
+    st.write("Organize your daily study tasks.")
+    st.info("Study Planner functionality will be connected here.")
+
+
+# --- Quiz Generator -----------------------------------------------------------------
+
+def render_quiz(student):
+    st.title("📝 Quiz Generator")
+
+    topic = st.text_input("Enter Quiz Topic")
+
+    if st.button("Generate Quiz"):
+        st.session_state.quiz_questions = DEMO_QUESTIONS
+        st.session_state.quiz_topic = topic if topic else "General Knowledge"
+        st.session_state.quiz_submitted = False
+
+    if "quiz_questions" not in st.session_state:
+        return
+
+    student_answers = {}
+
+    for index, question in enumerate(st.session_state.quiz_questions):
+        st.subheader(f"Q{index + 1}. {question['question']}")
+        answer = st.radio(
+            "Select your answer:",
+            question["options"],
+            key=f"quiz_answer_{index}",
+        )
+        student_answers[index] = answer
+
+    if not st.button("Submit Quiz"):
+        return
+
+    results = evaluate_and_save_quiz(
+        st.session_state.quiz_questions,
+        student_answers,
+        student["id"],
+        st.session_state.quiz_topic,
+    )
+
+    st.session_state.quiz_submitted = True
+    st.success("Quiz submitted successfully!")
+    st.metric("Score", f"{results['correct']} / {results['total']}")
+    st.metric("Percentage", f"{results['percentage']}%")
+    st.write(f"Correct: {results['correct']}")
+    st.write(f"Incorrect: {results['incorrect']}")
+    st.write(f"Unanswered: {results['unanswered']}")
+
+
+# --- Performance Analytics ------------------------------------------------------------
+
+# --- Performance Analytics ------------------------------------------------------------
+
+def render_analytics(student):
+    st.title("📊 Performance Analytics")
+    st.write(f"Your progress, {student['name']}!")
+
+    dashboard = PerformanceDashboard()
+
+    # Fetch performance data for the logged-in student
+    results = dashboard.get_student_performance(student["id"])
+
+    if "message" in results:
+        st.info(results["message"])
+        return
+
+    summary = dashboard.get_summary(student["id"])
+    topic_data = dashboard.get_topic_dataframe(student["id"])
+
+    # Performance summary
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Topics Attempted",
+        summary["topics_attempted"]
+    )
+
+    col2.metric(
+        "Overall Average",
+        f"{summary['overall_average']}%"
+    )
+
+    col3.metric(
+        "Strong Topics",
+        len(summary["strong_topics"])
+    )
+
+    st.divider()
+
+    # Topic-wise performance chart
+    st.subheader("📊 Topic-wise Performance")
+
+    if not topic_data.empty:
+        figure = px.bar(
+            topic_data,
+            x="topic",
+            y="average_score",
+            color="performance",
+            text="average_score",
+            range_y=[0, 100],
+            labels={
+                "topic": "Topic",
+                "average_score": "Average Score (%)",
+                "performance": "Performance Level"
+            },
+        )
+
+        st.plotly_chart(figure, use_container_width=True)
+
+        st.subheader("📋 Topic Performance Details")
+        st.dataframe(topic_data, use_container_width=True)
+
+    # Weak topics
+    st.subheader("⚠️ Topics Needing Improvement")
+
+    if summary["weak_topics"]:
+        for topic in summary["weak_topics"]:
+            st.warning(
+                f"{topic}: "
+                f"{summary['recommendations'][topic]}"
+            )
+    else:
+        st.success("No weak topics identified!")
+
+    # Strong topics
+    st.subheader("⭐ Strong Topics")
+
+    if summary["strong_topics"]:
+        st.write(", ".join(summary["strong_topics"]))
+    else:
+        st.info("Keep practising to build strong topics!")
+
+# --- Registry (Open/Closed: add a page here, nowhere else) ------------------------------
+
+PAGE_REGISTRY = {
+    "Dashboard": render_dashboard,
+    "My Profile": render_profile,
+    "AI Tutor": render_ai_tutor,
+    "Study Materials": render_study_materials,
+    "Quiz Generator": render_quiz,
+    "Performance Analytics": render_analytics,
+    "Study Planner": render_study_planner,
+}

@@ -1,79 +1,124 @@
+"""
+Study planner.
 
-def get_priority(score):
+Design notes:
+  - `PriorityStrategy` abstracts the score->priority/duration/activity rules
+    (Strategy pattern), so a new grading policy is a new class, not an
+    `if/elif` chain edit (Open/Closed).
+  - `StudyPlanner` is the pure orchestration; no I/O, no printing.
+  - The `__main__` demo is preserved at the bottom for parity with the
+    original file's behavior.
+"""
 
-    if score < 40:
-        return "Very High"
+from __future__ import annotations
 
-    elif score < 60:
-        return "High"
-
-    elif score < 80:
-        return "Medium"
-
-    else:
-        return "Low"
-
-
-def get_study_time(score):
-
-    if score < 40:
-        return 60
-
-    elif score < 60:
-        return 45
-
-    elif score < 80:
-        return 30
-
-    else:
-        return 15
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import Dict, List
 
 
-def generate_study_plan(subjects):
+# --- Priority policy (Strategy pattern) ---------------------------------------
 
-    study_plan = []
+@dataclass(frozen=True)
+class PriorityRule:
+    """One score threshold mapped to its priority, minutes, and activity."""
 
-    for subject in subjects:
+    min_score: int
+    priority: str
+    minutes: int
+    activity: str
 
+    @classmethod
+    def for_score(cls, score: float, rules: List["PriorityRule"]) -> "PriorityRule":
+        """Return the first rule whose threshold the score is below."""
+        for rule in rules:
+            if score < rule.min_score:
+                return rule
+        return rules[-1]  # highest tier is the fallback
+
+
+class PriorityStrategy(ABC):
+    """Pluggable policy for mapping a score to a study plan entry."""
+
+    @abstractmethod
+    def get_rule(self, score: float) -> PriorityRule:
+        """Return the plan rule that applies to the given score."""
+
+
+class DefaultPriorityStrategy(PriorityStrategy):
+    """Mirrors the original hardcoded thresholds exactly."""
+
+    RULES: List[PriorityRule] = [
+        PriorityRule(40, "Very High", 60, "Revise concepts and solve practice questions"),
+        PriorityRule(60, "High",      45, "Revise concepts and solve practice questions"),
+        PriorityRule(80, "Medium",    30, "Practice questions and revise key points"),
+        PriorityRule(101, "Low",      15, "Practice questions and revise key points"),
+    ]
+
+    def get_rule(self, score: float) -> PriorityRule:
+        return PriorityRule.for_score(score, self.RULES)
+
+
+# --- Planner -------------------------------------------------------------------
+
+class StudyPlanner:
+    """Builds a prioritized study plan from subject scores."""
+
+    def __init__(self, strategy: PriorityStrategy | None = None) -> None:
+        self._strategy = strategy or DefaultPriorityStrategy()
+
+    def generate_study_plan(self, subjects: List[Dict]) -> List[Dict]:
+        study_plan = [
+            self._build_entry(subject)
+            for subject in subjects
+        ]
+        study_plan.sort(key=lambda item: item["score"])
+        return study_plan
+
+    def _build_entry(self, subject: Dict) -> Dict:
         score = float(subject["score"])
+        rule = self._strategy.get_rule(score)
 
-        priority = get_priority(score)
-        duration = get_study_time(score)
-
-        study_plan.append({
-
+        return {
             "subject": subject["name"],
             "score": score,
-            "priority": priority,
-            "duration": duration,
-            "activity": (
-                "Revise concepts and solve practice questions"
-                if score < 60
-                else "Practice questions and revise key points"
-            )
-
-        })
-
-    study_plan.sort(
-        key=lambda item: item["score"]
-    )
-
-    return study_plan
+            "priority": rule.priority,
+            "duration": rule.minutes,
+            "activity": rule.activity,
+        }
 
 
-# Test the planner independently
+# --- Backward-compatible module-level API --------------------------------------
+
+def get_priority(score: float) -> str:
+    return StudyPlanner().generate_study_plan(
+        [{"name": "_", "score": score}]
+    )[0]["priority"]
+
+
+def get_study_time(score: float) -> int:
+    return StudyPlanner().generate_study_plan(
+        [{"name": "_", "score": score}]
+    )[0]["duration"]
+
+
+def generate_study_plan(subjects: List[Dict]) -> List[Dict]:
+    return StudyPlanner().generate_study_plan(subjects)
+
+
+# --- Self-test (preserved from original) ---------------------------------------
+
 if __name__ == "__main__":
 
     subjects = [
         {"name": "Python", "score": 85},
         {"name": "Machine Learning", "score": 40},
-        {"name": "Computer Networks", "score": 55}
+        {"name": "Computer Networks", "score": 55},
     ]
 
     plan = generate_study_plan(subjects)
 
     for task in plan:
-
         print("------------------------")
         print("Subject:", task["subject"])
         print("Score:", task["score"])
