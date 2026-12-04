@@ -1,4 +1,6 @@
-
+import hashlib
+import secrets
+import hmac
 import sqlite3
 from pathlib import Path
 
@@ -13,6 +15,7 @@ def get_connection():
     return conn
 
 
+
 def create_tables():
     """Create all required database tables."""
 
@@ -25,11 +28,37 @@ def create_tables():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
             age INTEGER,
             course TEXT,
+            mobile_number TEXT,
+            class_year TEXT,
+            stream TEXT,
+            institution TEXT,
+            roll_number TEXT,
+            date_of_birth TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    cursor.execute("PRAGMA table_info(students)")
+    columns = [row["name"] for row in cursor.fetchall()]
+
+    new_columns = [
+        ("password_hash", "TEXT NOT NULL DEFAULT ''"),
+        ("mobile_number", "TEXT"),
+        ("class_year", "TEXT"),
+        ("stream", "TEXT"),
+        ("institution", "TEXT"),
+        ("roll_number", "TEXT"),
+        ("date_of_birth", "TEXT")
+    ]
+
+    for column, definition in new_columns:
+        if column not in columns:
+            cursor.execute(
+                f"ALTER TABLE students ADD COLUMN {column} {definition}"
+            )
 
     # Quiz Results Table
     cursor.execute("""
@@ -61,7 +90,6 @@ def create_tables():
 
     conn.commit()
     conn.close()
-
 
 def add_student(name, email, age=None, course=None):
     """Add a new student to the database."""
@@ -164,3 +192,98 @@ def get_quiz_results(student_id):
 
     conn.close()
     return results
+def hash_password(password):
+    salt = secrets.token_hex(16)
+
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode(),
+        salt.encode(),
+        100000
+    ).hex()
+
+    return salt + "$" + password_hash
+
+
+def verify_password(password, stored_hash):
+    try:
+        salt, original_hash = stored_hash.split("$")
+
+        new_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode(),
+            salt.encode(),
+            100000
+        ).hex()
+
+        return hmac.compare_digest(new_hash, original_hash)
+
+    except (ValueError, AttributeError):
+        return False
+
+
+def register_student(name, email, password, age=None, course=None):
+    conn = get_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO students
+            (name, email, password_hash, age, course)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            name,
+            email.lower().strip(),
+            hash_password(password),
+            age,
+            course
+        ))
+
+        conn.commit()
+        return True
+
+    except sqlite3.IntegrityError:
+        return False
+
+    finally:
+        conn.close()
+
+
+def authenticate_student(email, password):
+    conn = get_connection()
+
+    try:
+        student = conn.execute("""
+            SELECT * FROM students
+            WHERE email = ?
+        """, (email.lower().strip(),)).fetchone()
+
+        if student and verify_password(
+            password,
+            student["password_hash"]
+        ):
+            return student
+
+        return None
+
+    finally:
+        conn.close()
+
+def check_password_data():
+    conn = get_connection()
+
+    rows = conn.execute("""
+        SELECT email, password_hash
+        FROM students
+    """).fetchall()
+
+    for row in rows:
+        print(
+            row["email"],
+            "HASH EXISTS:", bool(row["password_hash"]),
+            "FORMAT OK:",
+            bool(row["password_hash"]) and "$" in row["password_hash"]
+        )
+
+    conn.close()
