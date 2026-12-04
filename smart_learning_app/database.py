@@ -87,7 +87,31 @@ def create_tables():
             FOREIGN KEY (student_id) REFERENCES students(id)
         )
     """)
+    # Quiz Attempts Table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS quiz_attempts (
+            attempt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            topic TEXT NOT NULL,
+            score REAL DEFAULT 0,
+            total_questions INTEGER DEFAULT 0,
+            percentage REAL DEFAULT 0,
+            attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (student_id) REFERENCES students(id)
+        )
+    """)
 
+    # Quiz Responses Table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS quiz_responses (
+            response_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            attempt_id INTEGER NOT NULL,
+            question_id INTEGER,
+            selected_answer TEXT,
+            is_correct INTEGER DEFAULT 0,
+            FOREIGN KEY (attempt_id) REFERENCES quiz_attempts(attempt_id)
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -287,3 +311,103 @@ def check_password_data():
         )
 
     conn.close()
+
+
+def save_quiz_attempt(student_id, topic, score, total_questions):
+    conn = get_connection()
+
+    try:
+        percentage = (
+            (score / total_questions) * 100
+            if total_questions > 0 else 0
+        )
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO quiz_attempts
+            (student_id, topic, score, total_questions, percentage)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            student_id,
+            topic,
+            score,
+            total_questions,
+            percentage
+        ))
+
+        conn.commit()
+        return cursor.lastrowid
+
+    finally:
+        conn.close()
+    try:
+        percentage = (
+            (score / total_questions) * 100
+            if total_questions > 0 else 0
+        )
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO quiz_attempts
+            (student_id, topic, score, total_questions, percentage)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            student_id,
+            topic,
+            score,
+            total_questions,
+            percentage
+        ))
+
+        conn.commit()
+        return cursor.lastrowid
+
+    finally:
+        conn.close()
+
+def get_quiz_attempts(student_id):
+    conn = get_connection()
+
+    try:
+        return conn.execute("""
+            SELECT * FROM quiz_attempts
+            WHERE student_id = ?
+            ORDER BY attempted_at DESC
+        """, (student_id,)).fetchall()
+
+    finally:
+        conn.close()
+
+def save_quiz_response(attempt_id, question_id, selected_answer, is_correct):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            INSERT INTO quiz_responses
+            (attempt_id, question_id, selected_answer, is_correct)
+            VALUES (?, ?, ?, ?)
+        """, (
+            attempt_id,
+            question_id,
+            selected_answer,
+            int(is_correct)
+        ))
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
+def get_quiz_responses(attempt_id):
+    conn = get_connection()
+
+    try:
+        return conn.execute("""
+            SELECT * FROM quiz_responses
+            WHERE attempt_id = ?
+        """, (attempt_id,)).fetchall()
+
+    finally:
+        conn.close()

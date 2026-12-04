@@ -1,6 +1,6 @@
-
+from modules.quiz import evaluate_and_save_quiz
 import streamlit as st
-import database
+from smart_learning_app import database
 
 st.set_page_config(
     page_title="Learnova AI",
@@ -136,7 +136,7 @@ if st.sidebar.button("🚪 Logout", key="logout_button"):
     st.rerun()
 
 student = st.session_state.logged_in_student
-
+st.success("LOGIN SUCCESS - DASHBOARD LOADED")
 # DASHBOARD
 if menu == "Dashboard":
 
@@ -260,12 +260,76 @@ elif menu == "Study Materials":
     st.write("Access and manage your study materials.")
     st.info("Study Materials functionality will be connected here.")
 
+
 # QUIZ GENERATOR
 elif menu == "Quiz Generator":
 
     st.title("📝 Quiz Generator")
-    st.write("Generate quizzes to test your knowledge.")
-    st.info("Quiz Generator functionality will be connected here.")
+
+    topic = st.text_input("Enter Quiz Topic")
+
+    questions = [
+        {
+            "question": "What does AI stand for?",
+            "options": ["Artificial Intelligence", "Automatic Internet", "Advanced Input", "None"],
+            "correct_answer": "Artificial Intelligence"
+        },
+        {
+            "question": "Which language is commonly used in AI?",
+            "options": ["HTML", "Python", "CSS", "SQL"],
+            "correct_answer": "Python"
+        },
+        {
+            "question": "What is Machine Learning?",
+            "options": [
+                "A programming language",
+                "A type of database",
+                "A subset of AI",
+                "An operating system"
+            ],
+            "correct_answer": "A subset of AI"
+        }
+    ]
+
+    if st.button("Generate Quiz"):
+        st.session_state.quiz_questions = questions
+        st.session_state.quiz_topic = topic if topic else "General Knowledge"
+        st.session_state.quiz_submitted = False
+
+    if "quiz_questions" in st.session_state:
+
+        student_answers = {}
+
+        for index, question in enumerate(st.session_state.quiz_questions):
+
+            st.subheader(f"Q{index + 1}. {question['question']}")
+
+            answer = st.radio(
+                "Select your answer:",
+                question["options"],
+                key=f"quiz_answer_{index}"
+            )
+
+            student_answers[index] = answer
+
+        if st.button("Submit Quiz"):
+
+            results = evaluate_and_save_quiz(
+                st.session_state.quiz_questions,
+                student_answers,
+                student["id"],
+                st.session_state.quiz_topic
+            )
+
+            st.session_state.quiz_submitted = True
+
+            st.success("Quiz submitted successfully!")
+
+            st.metric("Score", f"{results['correct']} / {results['total']}")
+            st.metric("Percentage", f"{results['percentage']}%")
+            st.write(f"Correct: {results['correct']}")
+            st.write(f"Incorrect: {results['incorrect']}")
+            st.write(f"Unanswered: {results['unanswered']}")
 
 # PERFORMANCE ANALYTICS
 elif menu == "Performance Analytics":

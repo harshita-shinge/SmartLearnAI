@@ -35,21 +35,20 @@ def evaluate_quiz(questions, student_answers):
 
     return results
 
-
 def evaluate_and_save_quiz(
     questions,
     student_answers,
     student_id,
     topic
 ):
-
     results = evaluate_quiz(questions, student_answers)
 
     if results["total"] > 0:
         save_attempt(
             student_id,
             topic,
-            results["percentage"]
+            results["correct"],
+            results["total"]
         )
 
     return results
