@@ -53,8 +53,9 @@ function formatStudyTime(seconds) {
 // APPLICATION ELEMENTS
 // =============================================
 
-const startBtn = $("startBtn");
 const authSection = $("authSection");
+const startBtn = $("startBtn");
+
 const loginTab = $("loginTab");
 const signupTab = $("signupTab");
 const loginForm = $("loginForm");
@@ -66,9 +67,6 @@ const studyPage = $("studyPage");
 const logoutBtn = $("logoutBtn");
 const backBtn = $("backBtn");
 
-// =============================================
-// APPLICATION DATA
-// =============================================
 
 let notesBySubject = getStored("notesBySubject", {});
 let dailyGoals = getStored("dailyGoals", []);
@@ -96,11 +94,15 @@ let studyInterval = null;
 function updateStudentProfile(name, email) {
     const displayName = name || "Student";
 
-    if ($("welcomeStudent")) {
-        $("welcomeStudent").textContent =
-            `Welcome back, ${displayName}! 👋`;
-    }
+    if ($("welcomeAvatar")) {
+    $("welcomeAvatar").textContent =
+        localStorage.getItem("selectedAvatar") || "🧑🏻‍🎓";
+}
 
+    if ($("welcomeText")) {
+    $("welcomeText").textContent =
+        `Welcome back, ${displayName}!`;
+}
     if ($("profileAvatar")) {
         $("profileAvatar").textContent =
             displayName.charAt(0).toUpperCase();
@@ -167,17 +169,20 @@ function showLandingPage() {
 }
 
 safeListen(startBtn, "click", () => {
+    console.log("START LEARNING CLICKED!");
+
     if (!authSection) return;
 
     authSection.style.display = "flex";
     authSection.classList.remove("hidden");
+
+    showAuthForm("login");
 
     authSection.scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
 });
-
 document.querySelectorAll("[data-target]").forEach(link => {
     link.addEventListener("click", event => {
         const target = $(link.dataset.target);
@@ -192,27 +197,109 @@ document.querySelectorAll("[data-target]").forEach(link => {
 });
 
 // =============================================
-// LOGIN / SIGNUP TABS
+
+// =============================================
+// LEARNOVA AI - FRONTEND DEMO AUTHENTICATION
 // =============================================
 
-safeListen(loginTab, "click", () => {
-    loginForm?.classList.remove("hidden");
+const forgotForm = $("forgotForm");
+const resetPasswordForm = $("resetPasswordForm");
+
+const forgotPasswordBtn = $("forgotPasswordBtn");
+const backToLoginBtn = $("backToLoginBtn");
+const backToLoginFromReset = $("backToLoginFromReset");
+
+const demoOtpMessage = $("demoOtpMessage");
+
+let demoResetEmail = "";
+let demoResetOtp = "";
+
+// Get all registered demo accounts
+function getLearnovaUsers() {
+    try {
+        return JSON.parse(
+            localStorage.getItem("learnovaUsers") || "[]"
+        );
+    } catch (error) {
+        return [];
+    }
+}
+
+// Save registered demo accounts
+function saveLearnovaUsers(users) {
+    localStorage.setItem(
+        "learnovaUsers",
+        JSON.stringify(users)
+    );
+}
+
+// Show only the selected authentication form
+function showAuthForm(formName) {
+    loginForm?.classList.add("hidden");
     signupForm?.classList.add("hidden");
+    forgotForm?.classList.add("hidden");
+    resetPasswordForm?.classList.add("hidden");
+
+    if (formName === "login") {
+        loginForm?.classList.remove("hidden");
+        if (formTitle) formTitle.textContent = "Welcome Back!";
+    }
+
+    if (formName === "signup") {
+        signupForm?.classList.remove("hidden");
+        if (formTitle) formTitle.textContent = "Create Your Account";
+    }
+
+    if (formName === "forgot") {
+        forgotForm?.classList.remove("hidden");
+        if (formTitle) formTitle.textContent = "Forgot Password";
+    }
+
+    if (formName === "reset") {
+        resetPasswordForm?.classList.remove("hidden");
+        if (formTitle) formTitle.textContent = "Reset Password";
+    }
+}
+
+// GET STARTED BUTTON
+const getStartedBtn = $("getStartedBtn");
+console.log("Get Started Button:", getStartedBtn);
+safeListen(getStartedBtn, "click", event => {
+    console.log("GET STARTED CLICKED!");
+    event.preventDefault();
+
+    if (!authSection) return;
+
+    authSection.style.display = "flex";
+    authSection.classList.remove("hidden");
+
+    showAuthForm("login");
 
     loginTab?.classList.add("active");
     signupTab?.classList.remove("active");
 
-    if (formTitle) formTitle.textContent = "Welcome Back!";
+    authSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+
+// =============================================
+// LOGIN / SIGNUP TABS
+// =============================================
+
+safeListen(loginTab, "click", () => {
+    showAuthForm("login");
+
+    loginTab?.classList.add("active");
+    signupTab?.classList.remove("active");
 });
 
 safeListen(signupTab, "click", () => {
-    signupForm?.classList.remove("hidden");
-    loginForm?.classList.add("hidden");
+    showAuthForm("signup");
 
     signupTab?.classList.add("active");
     loginTab?.classList.remove("active");
-
-    if (formTitle) formTitle.textContent = "Create Your Account";
 });
 
 // =============================================
@@ -223,11 +310,11 @@ safeListen(signupForm, "submit", event => {
     event.preventDefault();
 
     const name = $("studentName")?.value.trim();
-    const email = $("signupEmail")?.value.trim();
+    const email = $("signupEmail")?.value.trim().toLowerCase();
     const password = $("signupPassword")?.value;
 
     if (!name || !email || !password) {
-        showMessage("Please fill in all the fields!");
+        showMessage("Please fill in all fields.");
         return;
     }
 
@@ -236,31 +323,38 @@ safeListen(signupForm, "submit", event => {
         return;
     }
 
-    const existingEmail = localStorage.getItem("studentEmail");
+    const users = getLearnovaUsers();
 
-    if (
-        existingEmail &&
-        existingEmail.toLowerCase() === email.toLowerCase()
-    ) {
-        showMessage("An account with this email already exists.");
+    const existingUser = users.find(
+        user => user.email === email
+    );
+
+    if (existingUser) {
+        showMessage("This email is already registered. Please login.");
         return;
     }
 
-    localStorage.setItem("studentName", name);
-    localStorage.setItem("studentEmail", email);
-    localStorage.setItem("studentPassword", password);
+    users.push({
+        name: name,
+        email: email,
+        password: password
+    });
+
+    saveLearnovaUsers(users);
 
     showMessage("Account created successfully! Please login.");
 
     signupForm.reset();
-    loginForm?.classList.remove("hidden");
-    signupForm?.classList.add("hidden");
+    loginForm?.reset();
+
+    if ($("loginEmail")) {
+        $("loginEmail").value = email;
+    }
+
+    showAuthForm("login");
 
     loginTab?.classList.add("active");
     signupTab?.classList.remove("active");
-
-    if (formTitle) formTitle.textContent = "Welcome Back!";
-    if ($("loginEmail")) $("loginEmail").value = email;
 });
 
 // =============================================
@@ -270,7 +364,7 @@ safeListen(signupForm, "submit", event => {
 safeListen(loginForm, "submit", event => {
     event.preventDefault();
 
-    const email = $("loginEmail")?.value.trim();
+    const email = $("loginEmail")?.value.trim().toLowerCase();
     const password = $("loginPassword")?.value;
 
     if (!email || !password) {
@@ -278,28 +372,150 @@ safeListen(loginForm, "submit", event => {
         return;
     }
 
-    const savedEmail = localStorage.getItem("studentEmail") || "";
-    const savedPassword = localStorage.getItem("studentPassword");
+    const users = getLearnovaUsers();
 
-    if (
-        !savedEmail ||
-        email.toLowerCase() !== savedEmail.toLowerCase()
-    ) {
-        showMessage("Account not found. Please sign up first.");
+    const existingUser = users.find(
+        user => user.email === email
+    );
+
+    if (!existingUser) {
+        showMessage("Account not found. Please create an account first.");
         return;
     }
 
-    if (savedPassword && password !== savedPassword) {
+    if (password !== existingUser.password) {
         showMessage("Incorrect password. Please try again.");
         return;
     }
 
-    updateStudentProfile(
-        localStorage.getItem("studentName") || "Student",
-        email
-    );
+    // Keep profile information available to the existing dashboard
+    localStorage.setItem("studentName", existingUser.name);
+    localStorage.setItem("studentEmail", existingUser.email);
+
+    updateStudentProfile(existingUser.name, existingUser.email);
 
     showDashboard();
+});
+
+// =============================================
+// FORGOT PASSWORD
+// =============================================
+
+safeListen(forgotPasswordBtn, "click", () => {
+    showAuthForm("forgot");
+
+    if ($("forgotEmail") && $("loginEmail")) {
+        $("forgotEmail").value = $("loginEmail").value.trim();
+    }
+});
+
+safeListen(backToLoginBtn, "click", () => {
+    showAuthForm("login");
+});
+
+safeListen(backToLoginFromReset, "click", () => {
+    demoResetEmail = "";
+    demoResetOtp = "";
+    showAuthForm("login");
+});
+
+// Generate demo OTP
+safeListen(forgotForm, "submit", event => {
+    event.preventDefault();
+
+    const email = $("forgotEmail")?.value.trim().toLowerCase();
+
+    if (!email) {
+        showMessage("Please enter your email address.");
+        return;
+    }
+
+    const users = getLearnovaUsers();
+
+    const existingUser = users.find(
+        user => user.email === email
+    );
+
+    if (!existingUser) {
+        showMessage("No account found with this email address.");
+        return;
+    }
+
+    demoResetEmail = email;
+
+    demoResetOtp = String(
+        Math.floor(100000 + Math.random() * 900000)
+    );
+
+    if (demoOtpMessage) {
+        demoOtpMessage.textContent =
+            "DEMO OTP: " + demoResetOtp +
+            " (This OTP is displayed here only for project testing.)";
+    }
+
+    showAuthForm("reset");
+
+    showMessage("Demo OTP generated successfully.");
+});
+
+// =============================================
+// RESET PASSWORD
+// =============================================
+
+safeListen(resetPasswordForm, "submit", event => {
+    event.preventDefault();
+
+    const enteredOtp = $("resetOtp")?.value.trim();
+    const newPassword = $("newPassword")?.value;
+    const confirmPassword = $("confirmPassword")?.value;
+
+    if (!enteredOtp || !newPassword || !confirmPassword) {
+        showMessage("Please fill in all fields.");
+        return;
+    }
+
+    if (enteredOtp !== demoResetOtp) {
+        showMessage("Incorrect OTP. Please try again.");
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        showMessage("Password must contain at least 6 characters.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showMessage("Passwords do not match.");
+        return;
+    }
+
+    const users = getLearnovaUsers();
+
+    const userIndex = users.findIndex(
+        user => user.email === demoResetEmail
+    );
+
+    if (userIndex === -1) {
+        showMessage("Account not found. Please sign up again.");
+        return;
+    }
+
+    users[userIndex].password = newPassword;
+
+    saveLearnovaUsers(users);
+
+    showMessage("Password reset successfully! Please login.");
+
+    demoResetEmail = "";
+    demoResetOtp = "";
+
+    resetPasswordForm.reset();
+    forgotForm?.reset();
+
+    showAuthForm("login");
+
+    loginTab?.classList.add("active");
+    signupTab?.classList.remove("active");
 });
 
 // =============================================
@@ -326,7 +542,12 @@ safeListen(logoutBtn, "click", () => {
 // DASHBOARD STATISTICS
 // =============================================
 
+    // =============================================
+// DASHBOARD STATISTICS
+// =============================================
+
 function updateStatistics() {
+
     const completedGoals = dailyGoals.filter(
         goal => goal.completed
     ).length;
@@ -353,7 +574,6 @@ function updateStatistics() {
         $("statStudyTime").textContent = formatStudyTime(studySeconds);
     }
 }
-
 function updateDashboardCards() {
     const completed = dailyGoals.filter(
         goal => goal.completed
@@ -1104,9 +1324,9 @@ safeListen(addGoalBtn, "click", () => {
 // =============================================
 
 const startStudyBtn = $("startStudyBtn");
-const pauseStudyBtn = $("pauseStudyBtn");
+const pauseStudyBtn = $("stopStudyBtn");
 const resetStudyBtn = $("resetStudyBtn");
-const timerDisplay = $("timerDisplay");
+const timerDisplay = $("studyTimer");
 const timerMessage = $("timerMessage");
 
 function updateStudyTimer() {
@@ -1172,7 +1392,7 @@ function resetStudyTimer() {
     }
 }
 
-safeListen(startStudyBtn, "click", startStudyTimer);
+safeListen(startStudyBtn, "click", startStudyTimerWithTracking);
 safeListen(pauseStudyBtn, "click", pauseStudyTimer);
 safeListen(resetStudyBtn, "click", resetStudyTimer);
 
@@ -1252,10 +1472,6 @@ function startStudyTimerWithTracking() {
     originalStartStudyTimer();
 }
 
-// Replace timer start listener with tracking listener
-safeListen($("startStudyBtn"), "click", () => {
-    recordStudyDate();
-});
 
 
 // =============================================
@@ -1377,7 +1593,9 @@ function refreshDashboardData() {
 }
 
 // Record a study day when the timer is started.
-safeListen(startStudyBtn, "click", recordStudyDate);
+// =============================================
+// INITIAL DASHBOARD REFRESH
+// =============================================
 
 // =============================================
 // PART 3 — STUDY PLANNER
@@ -1392,11 +1610,7 @@ const plannerTaskList =
 
 const plannerFilter = $("plannerFilter");
 
-const plannerTitleInput =
-    $("plannerTitle") ||
-    $("taskTitle") ||
-    $("plannerTaskTitle");
-
+const plannerTitleInput = $("plannerTask");
 const plannerSubjectInput =
     $("plannerSubject") ||
     $("taskSubject");
@@ -1416,11 +1630,7 @@ const plannerDurationInput =
 const plannerPriorityInput =
     $("plannerPriority") ||
     $("taskPriority");
-
-const plannerSubmitBtn =
-    $("plannerSubmitBtn") ||
-    $("addPlannerTaskBtn");
-
+const plannerSubmitBtn = $("addPlannerTask");
 let editingPlannerTaskId = null;
 
 
@@ -1890,6 +2100,9 @@ const weeklyScheduleLabel = $("weeklyScheduleLabel");
 const weeklyPrevBtn = $("weeklyPrevBtn");
 const weeklyNextBtn = $("weeklyNextBtn");
 
+// PLANNER FORM ELEMENTS
+
+
 let calendarDate = new Date();
 let selectedCalendarDate = getTodayDate();
 let weeklyOffset = 0;
@@ -1911,221 +2124,6 @@ function parseCalendarDate(dateString) {
     const [year, month, day] = dateString.split("-").map(Number);
     return new Date(year, month - 1, day);
 }
-
-
-// =============================================
-// DISPLAY MONTHLY CALENDAR
-// =============================================
-
-
-safeListen(calendarGrid, "click", function(event) {
-    const button = event.target.closest("button[data-calendar-date]");
-
-    if (!button || !calendarGrid.contains(button)) return;
-
-    selectedCalendarDate = button.getAttribute("data-calendar-date");
-
-    displayCalendar();
-
-    const selectedTasks = plannerTasks.filter(
-        task => task.date === selectedCalendarDate
-    );
-
-    let detailBox = $("calendarSelectedTasks");
-
-    if (!detailBox) {
-        detailBox = document.createElement("div");
-        detailBox.id = "calendarSelectedTasks";
-        detailBox.className = "weekly-schedule-card";
-        calendarGrid.insertAdjacentElement("afterend", detailBox);
-    }
-
-    detailBox.innerHTML = `
-        <h3>Tasks for ${parseCalendarDate(selectedCalendarDate).toDateString()}</h3>
-        ${
-            selectedTasks.length
-                ? selectedTasks.map(task => `
-                    <p>
-                        ${escapePlannerText(task.title)}
-                        — ${task.completed ? "Completed" : "Pending"}
-                    </p>
-                `).join("")
-                : "<p>No tasks planned for this date.</p>"
-        }
-    `;
-});
-
-
-// =============================================
-// CALENDAR DATE SELECTION
-// =============================================
-
-safeListen(calendarGrid, "click", function(event) {
-    const button = event.target.closest("[data-calendar-date]");
-
-    if (!button) return;
-
-    selectedCalendarDate = button.dataset.calendarDate;
-
-    displayCalendar();
-
-    const selectedTasks = plannerTasks.filter(
-        task => task.date === selectedCalendarDate
-    );
-
-    let detailBox = $("calendarSelectedTasks");
-
-    if (!detailBox) {
-        detailBox = document.createElement("div");
-        detailBox.id = "calendarSelectedTasks";
-        detailBox.className = "weekly-schedule-card";
-
-        calendarGrid.insertAdjacentElement("afterend", detailBox);
-    }
-
-    detailBox.innerHTML = `
-        <h3>
-            Tasks for ${parseCalendarDate(selectedCalendarDate)
-                .toDateString()}
-        </h3>
-
-        ${selectedTasks.length
-            ? selectedTasks.map(task => `
-                <p>
-                    ${escapePlannerText(task.title)}
-                    — ${task.completed ? "Completed" : "Pending"}
-                </p>
-            `).join("")
-            : "<p>No tasks planned for this date.</p>"
-        }
-    `;
-});
-
-
-// =============================================
-// PREVIOUS AND NEXT MONTH
-// =============================================
-
-safeListen(calendarPrevBtn, "click", function() {
-    calendarDate.setMonth(calendarDate.getMonth() - 1);
-    displayCalendar();
-});
-
-safeListen(calendarNextBtn, "click", function() {
-    calendarDate.setMonth(calendarDate.getMonth() + 1);
-    displayCalendar();
-});
-
-
-// =============================================
-// WEEKLY SCHEDULE
-// =============================================
-
-function displayWeeklySchedule() {
-    if (!weeklyScheduleList) return;
-
-    const today = parseCalendarDate(getTodayDate());
-
-    // Monday of current week
-    const monday = new Date(today);
-    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-
-    // Apply previous/next week navigation
-    monday.setDate(monday.getDate() + weeklyOffset * 7);
-
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-
-    if (weeklyScheduleLabel) {
-        weeklyScheduleLabel.textContent =
-            `${monday.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric"
-            })} - ${sunday.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric"
-            })}`;
-    }
-
-    let html = "";
-
-    for (let i = 0; i < 7; i++) {
-        const date = new Date(monday);
-        date.setDate(monday.getDate() + i);
-
-        const dateString = formatCalendarDate(date);
-
-        const dayTasks = plannerTasks.filter(
-            task => task.date === dateString
-        );
-
-        dayTasks.sort((a, b) =>
-            (a.time || "").localeCompare(b.time || "")
-        );
-
-        html += `
-            <div class="weekly-day-row">
-
-                <div class="weekly-day-label">
-                    <strong>
-                        ${date.toLocaleDateString("en-US", {
-                            weekday: "short"
-                        })}
-                    </strong>
-
-                    <span>${date.getDate()}</span>
-                </div>
-
-                <div class="weekly-day-tasks">
-
-                    ${dayTasks.length
-                        ? dayTasks.map(task => `
-                            <div class="weekly-task-item">
-                                <div class="weekly-task-info">
-                                    <strong>
-                                        ${escapePlannerText(task.title)}
-                                    </strong>
-
-                                    <span>
-                                        ${escapePlannerText(task.time || "Any time")}
-                                    </span>
-                                </div>
-
-                                <span class="planner-task-status">
-                                    ${task.completed ? "Completed" : "Pending"}
-                                </span>
-                            </div>
-                        `).join("")
-                        : `<div class="weekly-empty">No tasks planned</div>`
-                    }
-
-                </div>
-            </div>
-        `;
-    }
-
-    weeklyScheduleList.innerHTML = html;
-}
-
-
-// =============================================
-// WEEK NAVIGATION
-// =============================================
-
-safeListen(weeklyPrevBtn, "click", function() {
-    weeklyOffset--;
-    displayWeeklySchedule();
-});
-
-safeListen(weeklyNextBtn, "click", function() {
-    weeklyOffset++;
-    displayWeeklySchedule();
-});
-
-
-// =============================================
-// REFRESH ADVANCED PLANNER
-// =============================================
 
 
 // =============================================
@@ -2465,3 +2463,83 @@ function populatePlannerSubjects() {
 // =============================================
 
 refreshAdvancedPlanner();
+// =============================================
+
+// =============================================
+// LEARNOVA - AVATAR SELECTION SYSTEM
+// =============================================
+
+const avatarOptions = document.querySelectorAll(".avatar-option");
+const selectedAvatarPreview = $("selectedAvatarPreview");
+const selectedAvatarName = $("selectedAvatarName");
+const saveAvatarBtn = $("saveAvatarBtn");
+
+const avatarNames = {
+    girl1: "Emily",
+    boy1: "Alex",
+    girl2: "Sophia",
+    boy2: "Ryan",
+    girl3: "Mia",
+    boy3: "Noah"
+};
+
+let selectedAvatar = localStorage.getItem("selectedAvatar") || "girl1";
+
+function updateAvatarPreview(avatarId) {
+    const option = document.querySelector(
+        `.avatar-option[data-avatar="${avatarId}"]`
+    );
+
+    if (!option) return;
+
+    const art = option.querySelector(".avatar-art");
+
+    if (selectedAvatarPreview && art) {
+        selectedAvatarPreview.innerHTML = "";
+        selectedAvatarPreview.appendChild(art.cloneNode(true));
+    }
+
+    if (selectedAvatarName) {
+        selectedAvatarName.textContent = avatarNames[avatarId];
+    }
+
+    avatarOptions.forEach(item => {
+        item.classList.toggle("active", item.dataset.avatar === avatarId);
+    });
+}
+
+function updateWelcomeAvatar(avatarId) {
+    const option = document.querySelector(
+        `.avatar-option[data-avatar="${avatarId}"]`
+    );
+
+    const welcomeAvatar = $("welcomeAvatar");
+    const art = option?.querySelector(".avatar-art");
+
+    if (!welcomeAvatar || !art) return;
+
+    welcomeAvatar.innerHTML = "";
+    welcomeAvatar.appendChild(art.cloneNode(true));
+}
+
+avatarOptions.forEach(option => {
+    option.addEventListener("click", () => {
+        selectedAvatar = option.dataset.avatar;
+        updateAvatarPreview(selectedAvatar);
+    });
+});
+
+if (saveAvatarBtn) {
+    saveAvatarBtn.addEventListener("click", () => {
+        localStorage.setItem("selectedAvatar", selectedAvatar);
+        updateWelcomeAvatar(selectedAvatar);
+        alert("Avatar saved successfully!");
+    });
+}
+
+if (!avatarNames[selectedAvatar]) {
+    selectedAvatar = "girl1";
+}
+
+updateAvatarPreview(selectedAvatar);
+updateWelcomeAvatar(selectedAvatar);
