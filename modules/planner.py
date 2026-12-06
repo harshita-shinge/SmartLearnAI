@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """
 Study planner.
 
@@ -9,6 +10,10 @@ Design notes:
   - The `__main__` demo is preserved at the bottom for parity with the
     original file's behavior.
 """
+=======
+from smart_learning_app import database
+def get_priority(score):
+>>>>>>> e82592d (Uploading changes)
 
 from __future__ import annotations
 
@@ -87,7 +92,9 @@ class StudyPlanner:
             "activity": rule.activity,
         }
 
+def generate_and_save_study_plan(subjects, student_id, study_date):
 
+<<<<<<< HEAD
 # --- Backward-compatible module-level API --------------------------------------
 
 def get_priority(score: float) -> str:
@@ -108,6 +115,22 @@ def generate_study_plan(subjects: List[Dict]) -> List[Dict]:
 
 # --- Self-test (preserved from original) ---------------------------------------
 
+=======
+    study_plan = generate_study_plan(subjects)
+
+    for task in study_plan:
+
+        database.save_study_plan(
+            student_id,
+            task["subject"],
+            task["activity"],
+            study_date
+        )
+
+    return study_plan
+    
+# Test the planner independently
+>>>>>>> e82592d (Uploading changes)
 if __name__ == "__main__":
 
     subjects = [

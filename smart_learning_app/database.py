@@ -197,6 +197,7 @@ def get_students():
         return conn.execute("SELECT * FROM students ORDER BY id DESC").fetchall()
 
 
+<<<<<<< HEAD
 def update_student_profile(
     student_id,
     name,
@@ -236,7 +237,69 @@ def update_student_profile(
 
 
 # --- Study plans -------------------------------------------------------------------
+=======
+    conn.close()
+    return students
+def get_student_by_email(email):
+    conn = get_connection()
 
+    student = conn.execute("""
+        SELECT
+            id,
+            name,
+            email,
+            age,
+            course,
+            mobile_number,
+            class_year,
+            stream,
+            institution,
+            roll_number,
+            date_of_birth
+        FROM students
+        WHERE email = ?
+    """, (email,)).fetchone()
+>>>>>>> e82592d (Uploading changes)
+
+    conn.close()
+    return student
+def update_student_profile(student_id, data):
+    """Update student personal profile."""
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE students
+        SET
+            name = ?,
+            age = ?,
+            course = ?,
+            mobile_number = ?,
+            class_year = ?,
+            stream = ?,
+            institution = ?,
+            roll_number = ?,
+            date_of_birth = ?
+        WHERE id = ?
+    """, (
+        data.get("name"),
+        data.get("age"),
+        data.get("course"),
+        data.get("mobile_number"),
+        data.get("class_year"),
+        data.get("stream"),
+        data.get("institution"),
+        data.get("roll_number"),
+        data.get("date_of_birth"),
+        student_id
+    ))
+
+    conn.commit()
+    updated = cursor.rowcount > 0
+    conn.close()
+
+    return updated
 def add_study_plan(student_id, subject, task, study_date):
     """Add a study plan."""
     with _connection() as conn:
@@ -261,6 +324,7 @@ def get_study_plans(student_id):
             (student_id,),
         ).fetchall()
 
+<<<<<<< HEAD
 
 # --- Quiz results -------------------------------------------------------------------
 
@@ -362,3 +426,82 @@ def check_password_data():
             "FORMAT OK:",
             bool(row["password_hash"]) and "$" in row["password_hash"],
         )
+=======
+def save_study_plan(student_id, subject, task, study_date):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            INSERT INTO study_plans
+            (student_id, subject, task, study_date)
+            VALUES (?, ?, ?, ?)
+        """, (student_id, subject, task, study_date))
+
+        conn.commit()
+        return True
+
+    except Exception as e:
+        print("Study plan save error:", e)
+        return False
+
+    finally:
+        conn.close()
+
+def update_study_plan(plan_id, subject, task, study_date):
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute("""
+            UPDATE study_plans
+            SET subject = ?, task = ?, study_date = ?
+            WHERE id = ?
+        """, (subject, task, study_date, plan_id))
+
+        conn.commit()
+        return cursor.rowcount > 0
+
+    except Exception as e:
+        print("Study plan update error:", e)
+        return False
+
+    finally:
+        conn.close()
+def update_study_plan_status(plan_id, status):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            UPDATE study_plans
+            SET status = ?
+            WHERE id = ?
+        """, (status, plan_id))
+
+        conn.commit()
+        return True
+
+    except Exception as e:
+        print("Study plan status update error:", e)
+        return False
+
+    finally:
+        conn.close()
+def delete_study_plan(plan_id):
+
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            DELETE FROM study_plans
+            WHERE id = ?
+        """, (plan_id,))
+
+        conn.commit()
+        return True
+
+    except Exception as e:
+        print("Study plan delete error:", e)
+        return False
+
+    finally:
+        conn.close()
+>>>>>>> e82592d (Uploading changes)
