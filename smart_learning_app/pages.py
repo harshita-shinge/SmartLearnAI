@@ -17,6 +17,8 @@ import plotly.express as px
 
 from modules.quiz import evaluate_and_save_quiz
 from smart_learning_app import database
+from datetime import date
+from modules.planner import generate_study_plan
 
 # Reused demo question bank for the Quiz Generator page
 DEMO_QUESTIONS = [
