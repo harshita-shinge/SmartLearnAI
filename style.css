@@ -3175,29 +3175,35 @@ input:focus, textarea:focus {
 }
 
 #welcomeAvatar {
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    width: 58px;
-    height: 58px;
+
+    width: 58px !important;
+    height: 58px !important;
     min-width: 58px;
+    min-height: 58px;
+
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+
     font-size: 42px;
     line-height: 1;
+
     background: #f1eaff;
     border-radius: 50%;
-    visibility: visible;
-    opacity: 1;
-}
-#welcomeAvatar {
-    display: inline-block !important;
+
     visibility: visible !important;
     opacity: 1 !important;
-    position: relative;
     z-index: 10;
-    font-size: 42px !important;
-    width: auto;
-    height: auto;
-    color: #35245c;
+}
+
+#welcomeAvatar .avatar-art {
+    width: 100%;
+    height: 100%;
+    transform: scale(0.85);
+    transform-origin: center;
 }
 
 #welcomeStudent {
@@ -3205,7 +3211,6 @@ input:focus, textarea:focus {
     align-items: center;
     gap: 12px;
 }
-
 /* =========================================
    LEARNOVA - 3D CARTOON AVATAR GALLERY
 ========================================= */
@@ -3594,22 +3599,45 @@ input:focus, textarea:focus {
     z-index: 2 !important;
 }
 
+/* WELCOME AVATAR DISPLAY FIX */
+
 #welcomeAvatar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
     width: 65px !important;
     height: 70px !important;
+    min-width: 65px !important;
+
+    position: relative !important;
     overflow: hidden !important;
-    display: inline-block !important;
-    position: relative;
+    flex-shrink: 0;
+
+    border-radius: 14px;
+    background: #f1eaff;
 }
 
 #welcomeAvatar .avatar-art {
-    position: absolute !important;
-    top: 0;
-    left: 0;
+    position: relative !important;
+
+    width: 125px !important;
+    height: 145px !important;
+    min-width: 125px !important;
+
+    max-width: none !important;
+    aspect-ratio: auto !important;
+
     transform: scale(0.46) !important;
-    transform-origin: top left !important;
+    transform-origin: center center !important;
+
+    flex-shrink: 0;
 }
 
+#welcomeAvatar .avatar-art svg {
+    width: 100% !important;
+    height: 100% !important;
+}
 /* =========================================
    LEARNOVA - MODERN CARTOON AVATARS
 ========================================= */
@@ -3937,3 +3965,414 @@ input:focus, textarea:focus {
 .emily-blush.right {
     right: 6px;
 }
+
+/* =====================================
+   MY PROFILE PAGE DESIGN
+===================================== */
+
+#studentProfileArea {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 25px 30px 50px;
+}
+
+/* BACK BUTTON - SAME STYLE ON BOTH PAGES */
+
+#studentProfileArea > #backToDashboardFromProfile,
+#avatarSelectionPage > #backToProfileFromAvatar {
+    display: block;
+    margin-bottom: 30px;
+    padding: 10px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface);
+    color: var(--purple-light);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#studentProfileArea > #backToDashboardFromProfile:hover,
+#avatarSelectionPage > #backToProfileFromAvatar:hover {
+    border-color: var(--purple-light);
+    transform: translateY(-2px);
+}
+#studentProfileArea .dashboard-heading {
+    margin-bottom: 25px;
+}
+
+#studentProfileArea .student-profile-card {
+    width: 100%;
+    padding: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+#studentProfileArea .profile-card {
+    width: 100%;
+    padding: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+#studentProfileArea #studentProfileForm h3 {
+    margin-bottom: 25px;
+    font-size: 20px;
+    color: var(--text);
+}
+
+#studentProfileArea .profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+#studentProfileArea .profile-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+#studentProfileArea .profile-form-group label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#studentProfileArea .profile-form-group input {
+    width: 100%;
+    min-height: 45px;
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+    transition: 0.2s ease;
+}
+
+#studentProfileArea .profile-form-group input:focus {
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(140, 100, 255, 0.12);
+}
+
+#studentProfileArea .profile-form-group input[readonly] {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+#studentProfileArea #saveStudentProfileBtn {
+    margin-top: 28px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 9px;
+    background: var(--purple-light);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#studentProfileArea #saveStudentProfileBtn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+#studentProfileArea #studentProfileMessage {
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+@media (max-width: 650px) {
+    #studentProfileArea {
+        padding: 20px 15px 35px;
+    }
+
+    #studentProfileArea .profile-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #studentProfileArea .profile-card {
+        padding: 20px;
+    }
+}
+/* =====================================
+   AVATAR SELECTION PAGE - ALIGNMENT FIX
+===================================== */
+
+#avatarSelectionPage {
+    padding: 30px;
+}
+
+/* Back button */
+#avatarSelectionPage > #backToProfileFromAvatar {
+    display: block;
+    margin: 0 auto 30px 0;
+}
+
+/* Main heading and subtitle */
+#avatarSelectionPage > .dashboard-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin: 25px 0 35px;
+}
+
+#avatarSelectionPage > .dashboard-heading > div {
+    width: 100%;
+    text-align: center;
+}
+
+#avatarSelectionPage > .dashboard-heading h2,
+#avatarSelectionPage > .dashboard-heading p {
+    text-align: center;
+}
+
+/* Avatar gallery */
+#avatarSelectionPage .avatar-selection-section {
+    width: 100%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+#avatarSelectionPage .avatar-heading {
+    text-align: center;
+}
+
+#avatarSelectionPage .avatar-grid {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Avatar preview */
+#avatarSelectionPage .avatar-preview {
+    margin-left: auto;
+    margin-right: auto;
+}
+/* CHOOSE AVATAR BUTTON - PROFILE PAGE */
+
+#openAvatarSelectionBtn {
+    display: inline-block;
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--purple-light);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#openAvatarSelectionBtn:hover {
+    border-color: var(--purple-light);
+    transform: translateY(-2px);
+}
+/* =====================================
+   ANIME AVATAR IMAGE DISPLAY
+===================================== */
+
+#avatarSelectionPage .avatar-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+}
+
+#avatarSelectionPage .avatar-preview-character .avatar-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#welcomeAvatar .avatar-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+/* =========================================
+   CUSTOM AVATAR PHOTO - CIRCLE FIX
+========================================= */
+
+#selectedAvatarPreview img,
+#mediaAvatarPreview img,
+#welcomeAvatar > img,
+#profileAvatar > img,
+#topbarAvatar > img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border: none;
+    box-shadow: none;
+}
+
+#selectedAvatarPreview img,
+#mediaAvatarPreview img {
+    width: 110px !important;
+    height: 110px !important;
+}
+
+#welcomeAvatar > img,
+#profileAvatar > img,
+#topbarAvatar > img {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#welcomeAvatar,
+#profileAvatar,
+#topbarAvatar {
+    overflow: hidden !important;
+    border-radius: 50% !important;
+}
+
+/* =========================================
+   CHOOSE PHOTO FROM MEDIA - VISIBILITY FIX
+========================================= */
+
+#avatarSelectionPage .media-avatar-upload {
+    background: linear-gradient(135deg, #241b42, #493078) !important;
+    color: #ffffff !important;
+    border: 2px dashed #c4a5ff !important;
+    border-radius: 20px !important;
+    padding: 24px !important;
+}
+
+#avatarSelectionPage .media-avatar-upload h3,
+#avatarSelectionPage .media-avatar-upload p {
+    color: #ffffff !important;
+}
+
+#avatarSelectionPage .media-avatar-upload label {
+    background: #a78bfa !important;
+    color: #1d1235 !important;
+    font-weight: 700 !important;
+    border: none !important;
+}
+
+#avatarSelectionPage .media-avatar-upload label:hover {
+    background: #c4b5fd !important;
+}
+
+
+/* =========================================
+   PROFILE PHOTO CROPPER
+========================================= */
+
+.avatar-cropper {
+    max-width: 440px;
+    margin: 25px auto;
+    padding: 24px;
+    text-align: center;
+    background: linear-gradient(145deg, #211735, #39265b);
+    color: #fff;
+    border-radius: 20px;
+    border: 1px solid #a78bfa;
+}
+
+.avatar-cropper.hidden {
+    display: none !important;
+}
+
+.avatar-cropper h3 {
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.avatar-cropper p {
+    color: #ddd1f5;
+    font-size: 14px;
+}
+
+.crop-viewport {
+    width: 240px;
+    height: 240px;
+    margin: 22px auto;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    background: #171020;
+    border: 3px solid #c4a5ff;
+    cursor: grab;
+    touch-action: none;
+}
+
+.crop-viewport:active {
+    cursor: grabbing;
+}
+
+#cropImage {
+    position: absolute;
+    max-width: none !important;
+    max-height: none !important;
+    width: auto;
+    height: auto;
+    object-fit: initial;
+    transform-origin: center center;
+    user-select: none;
+    pointer-events: none;
+}
+
+.crop-zoom-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    color: white;
+    font-size: 24px;
+}
+
+#cropZoom {
+    width: 75%;
+    accent-color: #c4a5ff;
+    cursor: pointer;
+}
+
+.crop-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.crop-actions button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+#saveCroppedPhotoBtn {
+    background: #a78bfa;
+    color: #211735;
+}
+
+#cancelCropBtn {
+    background: #eee7fa;
+    color: #39265b;
+}
+

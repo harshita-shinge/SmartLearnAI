@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learnova AI - Your Personalised AI Learning Companion">
+    <title>Learnova AI | Smart Learning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="main-header">
+    <a href="#home" class="brand">
+        <span class="brand-icon">✦</span>
+        <span>Learnova<span class="brand-highlight"> AI</span></span>
+    </a>
+    <p class="header-tagline">YOUR PERSONAL AI LEARNING COMPANION</p>
+    <a href="#" class="header-login" id="getStartedBtn">
+    Get Started <span>↗</span>
+</a></header>
+
+<main>
+
+<!-- LANDING PAGE -->
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="eyebrow"><span class="live-dot"></span> THE FUTURE OF LEARNING IS HERE</span>
+        <h1>Learn smarter.<br><span>Grow beyond.</span></h1>
+        <p>Your learning journey, powered by intelligence. Create personalised study plans, understand difficult concepts and achieve your academic goals with Learnova AI.</p>
+        <div class="hero-actions">
+            <button id="startBtn" class="primary-btn">Start Learning <span>→</span></button>
+            <a href="#features" class="secondary-link">Explore features ↓</a>
+        </div>
+        <div class="hero-trust"><span>✦</span> Your personal space to learn, create and achieve.</div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-ai-card">
+            <div class="ai-card-top">
+                <span class="ai-symbol">✦</span>
+                <span>LEARNOVA INTELLIGENCE</span>
+                <span class="online-status"></span>
+            </div>
+            <div class="ai-core">
+                <div class="ai-core-ring"></div>
+                <div class="ai-core-inner">✦</div>
+            </div>
+            <h3>Your learning universe.</h3>
+            <p>One intelligent space for everything you want to achieve.</p>
+            <div class="ai-card-footer">
+                <span>PERSONALISED</span><span>•</span><span>INTELLIGENT</span><span>•</span><span>YOURS</span>
+            </div>
+        </div>
+        <div class="floating-card floating-card-one">
+            <span>📚</span>
+            <div><strong>Study Smarter</strong><small>Build your routine</small></div>
+        </div>
+        <div class="floating-card floating-card-two">
+            <span>🎯</span>
+            <div><strong>Stay Focused</strong><small>Reach your goals</small></div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+
+<section class="features" id="features">
+    <div class="section-heading">
+        <span class="eyebrow">WHAT YOU CAN DO</span>
+        <h2>Everything you need to <span>learn better.</span></h2>
+        <p>A complete learning workspace designed around you.</p>
+    </div>
+
+    <div class="feature-container">
+        <div class="feature-card">
+            <div class="feature-icon purple-icon">◈</div>
+            <span class="feature-number">01 / PLAN</span>
+            <h3>Smart Study Planner</h3>
+            <p>Create a personalised learning routine and organise your subjects in one place.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon cyan-icon">✦</div>
+            <span class="feature-number">02 / ASK</span>
+            <h3>AI Learning Assistant</h3>
+            <p>Ask questions and explore difficult concepts with your AI study companion.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon pink-icon">▤</div>
+            <span class="feature-number">03 / PRACTICE</span>
+            <h3>Smart Quiz</h3>
+            <p>Test your understanding with interactive quizzes and track your scores.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon green-icon">↗</div>
+            <span class="feature-number">04 / IMPROVE</span>
+            <h3>Progress Tracking</h3>
+            <p>Review your study activities, monitor your goals and celebrate achievements.</p>
+            <span class="feature-arrow">↗</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- LOGIN / SIGNUP SECTION -->
+<section id="authSection" class="auth-section hidden">
+
+    <!-- LOGIN / SIGNUP TABS -->
+    <div class="auth-tabs">
+        <button type="button" id="loginTab" class="active">
+            Login
+        </button>
+        <button type="button" id="signupTab">
+            Create Account
+        </button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail"
+            placeholder="you@example.com" autocomplete="email" required>
+
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password" required>
+
+        <button type="submit" class="primary-btn auth-submit">
+            Sign In <span>→</span>
+        </button>
+
+        <button type="button" id="forgotPasswordBtn"
+            class="forgot-password-btn">
+            Forgot Password?
+        </button>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signupForm" class="hidden">
+        <label for="studentName">Full Name</label>
+        <input type="text" id="studentName"
+            placeholder="Enter your name"
+            autocomplete="name" required>
+
+        <label for="signupEmail">Email Address</label>
+        <input type="email" id="signupEmail"
+            placeholder="you@example.com"
+            autocomplete="email" required>
+
+        <label for="signupPassword">Password</label>
+        <input type="password" id="signupPassword"
+            placeholder="Create a password"
+            minlength="6" autocomplete="new-password" required>
+
+        <button type="submit" class="primary-btn auth-submit">
+            Create Account <span>→</span>
+        </button>
+    </form>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <form id="forgotForm" class="hidden">
+        <h3>Reset Your Password</h3>
+        <p>Enter your registered email address.</p>
+
+        <label for="forgotEmail">Email Address</label>
+        <input type="email" id="forgotEmail"
+            placeholder="Enter registered email" required>
+
+        <button type="submit" class="primary-btn auth-submit">
+            Generate Demo OTP
+        </button>
+
+        <button type="button" id="backToLoginBtn">
+            Back to Login
+        </button>
+    </form>
+
+    <!-- RESET PASSWORD FORM -->
+    <form id="resetPasswordForm" class="hidden">
+        <h3>Verify OTP</h3>
+        <p id="demoOtpMessage"></p>
+
+        <label for="resetOtp">Enter OTP</label>
+        <input type="text" id="resetOtp"
+            placeholder="Enter 6-digit OTP"
+            inputmode="numeric" maxlength="6" required>
+
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword"
+            placeholder="Enter new password"
+            minlength="6" autocomplete="new-password" required>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword"
+            placeholder="Confirm new password"
+            minlength="6" autocomplete="new-password" required>
+
+        <button type="submit" class="primary-btn auth-submit">
+            Reset Password
+        </button>
+
+        <button type="button" id="backToLoginFromReset">
+            Back to Login
+        </button>
+    </form>
+
+    <p class="auth-footnote">
+        ✦ Your learning journey begins with one step.
+    </p>
+
+</section>
+
+    ✦ Your learning journey begins with one step.
+</p>
+
+<!-- DASHBOARD -->
+
+<section class="dashboard hidden" id="dashboard">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="app-sidebar">
+        <a href="#dashboard" class="sidebar-brand">
+            <span class="brand-icon">✦</span>
+            <span>Learnova<span class="brand-highlight"> AI</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboardOverview" class="nav-link active" data-target="dashboardOverview"><span>◫</span> Overview</a>
+            <a href="#subjectsArea" class="nav-link" data-target="subjectsArea"><span>▤</span> My Subjects</a>
+            <a href="#studyPlannerArea" class="nav-link" data-target="studyPlannerArea"><span>📅</span> Study Planner</a>
+            <a href="#goalsArea" class="nav-link" data-target="goalsArea"><span>◎</span> Daily Goals</a>
+            <a href="#timerArea" class="nav-link" data-target="timerArea"><span>◷</span> Study Timer</a>
+            <a href="#analyticsArea" class="nav-link" data-target="analyticsArea"><span>▥</span> Analytics</a>
+            <a href="#achievementsArea" class="nav-link" data-target="achievementsArea"><span>✧</span> Achievements</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-mini-card">
+                <span class="mini-card-icon">✦</span>
+                <strong>Keep growing!</strong>
+                <p>Small steps create big progress.</p>
+            </div>
+            <button id="logoutBtn" class="logout-btn"><span>↪</span> Log Out</button>
+            <div class="sidebar-version">LEARNOVA AI · VERSION 1.0</div>
+        </div>
+    </aside>
+
+<!-- DASHBOARD MAIN -->
+
+<div class="dashboard-main">
+
+    <div class="topbar">
+        <div>
+            <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
+            <p>Learning Dashboard</p>
+        </div>
+
+        <div class="topbar-right">
+            <span class="topbar-status">
+                <span class="live-dot"></span> Workspace Active
+            </span>
+
+            <div
+                class="topbar-avatar"
+                id="topbarAvatar"
+                role="button"
+                tabindex="0"
+                title="Open My Profile"
+                style="cursor: pointer;"
+            >S</div>
+        </div>
+    </div>
+        <!-- PROFILE -->
+
+        <section class="profile-section" id="dashboardOverview">
+            <div class="profile-card">
+                <div class="profile-info">
+                    <span class="profile-label">✦ YOUR LEARNING SPACE</span>
+                    <h2 id="welcomeStudent">
+    <span id="welcomeAvatar">👋</span>
+    <span id="welcomeText">Welcome back, Student!</span>
+</h2>
+                    <p id="profileEmail">Your learning journey starts here.</p>
+                    <span class="profile-status">● Active Learner</span>
+                </div>
+                <div class="profile-decoration">
+                    <div class="profile-decoration-orbit"></div>
+                    <span>✦</span>
+                    <p>KEEP LEARNING</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="eyebrow">YOUR PROGRESS AT A GLANCE</span>
+                <h2>Your Learning Overview</h2>
+                <p class="dashboard-subtitle">A little progress every day adds up to big results.</p>
+            </div>
+            <span class="dashboard-date">✦ PERSONAL DASHBOARD</span>
+        </div>
+
+<!-- AVATAR SELECTION -->
+
+
+<!-- MODERN CARTOON AVATAR GALLERY -->
+
+
+    <!-- STATISTICS -->
+
+        <section class="statistics-section">
+            <div class="statistics-heading">
+                <div><h2>Learning Statistics</h2><p>Your learning activity at a glance.</p></div>
+                <span class="statistics-label">LIVE OVERVIEW</span>
+            </div>
+
+            <div class="statistics-grid">
+                <div class="statistics-card subjects-stat">
+                    <div class="statistics-card-top"><span class="statistics-icon">▤</span><span class="statistics-tag">LEARNING</span></div>
+                    <h3>Total Subjects</h3><h2 id="statSubjectCount">0</h2><p>Subjects in your workspace</p>
+                </div>
+                <div class="statistics-card notes-stat">
+                    <div class="statistics-card-top"><span class="statistics-icon">▧</span><span class="statistics-tag">NOTES</span></div>
+                    <h3>Total Notes</h3><h2 id="statNotesCount">0</h2><p>Notes saved successfully</p>
+                </div>
+                <div class="statistics-card goals-stat">
+                    <div class="statistics-card-top"><span class="statistics-icon">◎</span><span class="statistics-tag">GOALS</span></div>
+                    <h3>Completed Goals</h3><h2 id="statCompletedGoals">0</h2><p>Goals achieved so far</p>
+                </div>
+                <div class="statistics-card time-stat">
+                    <div class="statistics-card-top"><span class="statistics-icon">◷</span><span class="statistics-tag">TIME</span></div>
+                    <h3>Total Study Time</h3><h2 id="statStudyTime">00:00:00</h2><p>Your accumulated learning time</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUICK OVERVIEW -->
+
+        <div class="dashboard-cards">
+            <div class="dashboard-card"><span class="overview-icon">▤</span><h3>My Subjects</h3><p>Manage your learning subjects.</p><h2 id="subjectCount">0</h2></div>
+            <div class="dashboard-card"><span class="overview-icon">◎</span><h3>Daily Goals</h3><p>Complete your study goals.</p><h2 id="dashboardGoalCount">0/0</h2></div>
+            <div class="dashboard-card"><span class="overview-icon">◷</span><h3>Study Time</h3><p>Your daily learning time.</p><h2 id="dashboardStudyTime">0 hrs</h2></div>
+            <div class="dashboard-card"><span class="overview-icon">↗</span><h3>Progress</h3><p>Your learning performance.</p><h2 id="dashboardProgress">0%</h2></div>
+        </div>
+
+        <!-- WEEKLY ANALYTICS -->
+
+        <section class="analytics-section" id="analyticsArea">
+            <div class="analytics-heading">
+                <div><span class="eyebrow">YOUR WEEK IN REVIEW</span><h2>Weekly Study Analytics</h2><p>Your learning activity at a glance.</p></div>
+                <span class="analytics-label">THIS WEEK</span>
+            </div>
+            <div class="analytics-summary">
+                <div class="analytics-stat"><span class="stat-icon">◷</span><p>Total Study Time</p><h3 id="weeklyTotalTime">8.5 hrs</h3><small>Weekly overview</small></div>
+                <div class="analytics-stat"><span class="stat-icon">✦</span><p>Best Study Day</p><h3 id="bestStudyDay">Friday</h3><small>Most productive day</small></div>
+                <div class="analytics-stat"><span class="stat-icon">▦</span><p>Active Days</p><h3 id="activeStudyDays">5 Days</h3><small>Days with study activity</small></div>
+            </div>
+            <div class="weekly-chart-container">
+                <div class="chart-heading">
+                    <div><h3>Study Activity</h3><p>Hours studied each day</p></div>
+                    <span class="chart-indicator"><span></span> Study Hours</span>
+                </div>
+                <div class="weekly-chart" id="weeklyChart">
+                    <div class="chart-y-axis"><span>4h</span><span>3h</span><span>2h</span><span>1h</span><span>0h</span></div>
+                    <div class="chart-bars">
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:40%;"></div></div><span>Mon</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:65%;"></div></div><span>Tue</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:30%;"></div></div><span>Wed</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:80%;"></div></div><span>Thu</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar highlight-bar" style="height:95%;"></div></div><span>Fri</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:55%;"></div></div><span>Sat</span></div>
+                        <div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:20%;"></div></div><span>Sun</span></div>
+                    </div>
+                </div>
+                <p class="chart-note">Sample weekly activity for frontend preview.</p>
+            </div>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+
+        <section class="achievements-section" id="achievementsArea">
+            <div class="achievements-heading">
+                <div><span class="eyebrow">CELEBRATE YOUR PROGRESS</span><h2>Achievements & Rewards</h2><p>Every milestone deserves recognition.</p></div>
+                <span class="achievement-count">1 / 4 UNLOCKED</span>
+            </div>
+            <div class="achievement-grid">
+                <div class="achievement-card unlocked">
+                    <div class="achievement-top"><span class="achievement-status">UNLOCKED</span><span class="achievement-check">✓</span></div>
+                    <div class="achievement-icon first-badge">🏆</div><h3>First Study Session</h3><p>Begin your learning journey.</p>
+                    <div class="achievement-progress"><div class="achievement-progress-fill" style="width:100%;"></div></div><small>Achievement unlocked!</small>
+                </div>
+                <div class="achievement-card locked">
+                    <div class="achievement-top"><span class="achievement-status">LOCKED</span><span class="achievement-lock">🔒</span></div>
+                    <div class="achievement-icon">🔥</div><h3>5 Day Streak</h3><p>Maintain your study routine.</p>
+                    <div class="achievement-progress"><div class="achievement-progress-fill" style="width:40%;"></div></div><small>2 of 5 days completed</small>
+                </div>
+                <div class="achievement-card locked">
+                    <div class="achievement-top"><span class="achievement-status">LOCKED</span><span class="achievement-lock">🔒</span></div>
+                    <div class="achievement-icon">📚</div><h3>Notes Master</h3><p>Create ten useful study notes.</p>
+                    <div class="achievement-progress"><div class="achievement-progress-fill" style="width:30%;"></div></div><small>3 of 10 notes completed</small>
+                </div>
+                <div class="achievement-card locked">
+                    <div class="achievement-top"><span class="achievement-status">LOCKED</span><span class="achievement-lock">🔒</span></div>
+                    <div class="achievement-icon">🎯</div><h3>Goal Achiever</h3><p>Complete ten daily study goals.</p>
+                    <div class="achievement-progress"><div class="achievement-progress-fill" style="width:50%;"></div></div><small>5 of 10 goals completed</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW STUDY PLANNER -->
+
+
+<section id="studyPlannerArea" class="study-planner-section">
+    <div class="section-heading">
+        <span class="section-tag">PLAN YOUR SUCCESS</span>
+        <h2>Smart Study Planner 📅</h2>
+        <p>Organize your study tasks, manage your time and stay consistent.</p>
+    </div>
+
+    <!-- Planner Statistics -->
+    <div class="planner-stats">
+        <div class="planner-stat-card">
+            <span>Total Tasks</span>
+            <h3 id="plannerTotalTasks">0</h3>
+        </div>
+
+        <div class="planner-stat-card">
+            <span>Completed</span>
+            <h3 id="plannerCompletedTasks">0</h3>
+        </div>
+
+        <div class="planner-stat-card">
+            <span>Pending</span>
+            <h3 id="plannerPendingTasks">0</h3>
+        </div>
+
+        <div class="planner-stat-card">
+            <span>Progress</span>
+            <h3 id="plannerProgress">0%</h3>
+        </div>
+    </div>
+
+    <!-- Monthly Calendar -->
+    <div class="planner-calendar-card">
+        <div class="planner-view-heading">
+            <div>
+                <span class="section-tag">MONTHLY VIEW</span>
+                <h3>Study Calendar</h3>
+            </div>
+
+            <div class="calendar-navigation">
+                <button type="button" id="calendarPrevBtn">←</button>
+                <h3 id="calendarMonthLabel">Month Year</h3>
+                <button type="button" id="calendarNextBtn">→</button>
+            </div>
+        </div>
+
+        <div class="calendar-weekdays">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+        <p class="calendar-hint">
+            💡 Click on any date to view its study tasks.
+        </p>
+    </div>
+
+    <!-- Weekly Schedule -->
+    <div class="weekly-schedule-card">
+        <div class="planner-view-heading">
+            <div>
+                <span class="section-tag">WEEKLY VIEW</span>
+                <h3>Weekly Study Schedule</h3>
+            </div>
+
+            <div class="calendar-navigation">
+                <button type="button" id="weeklyPrevBtn">←</button>
+                <h3 id="weeklyScheduleLabel">This Week</h3>
+                <button type="button" id="weeklyNextBtn">→</button>
+            </div>
+        </div>
+
+        <div id="weeklyScheduleList" class="weekly-schedule-list"></div>
+    </div>
+
+    <!-- Add Study Task -->
+    <div class="planner-form-card">
+        <div class="planner-view-heading">
+            <div>
+                <span class="section-tag">NEW STUDY SESSION</span>
+                <h3>Add Study Task</h3>
+            </div>
+            <span class="planner-icon">✏️</span>
+        </div>
+
+        <form id="plannerForm">
+            <div class="planner-input-group">
+                <label for="plannerTask">Task Name</label>
+                <input
+                    type="text"
+                    id="plannerTask"
+                    placeholder="Example: Complete DBMS Assignment"
+                    required
+                >
+            </div>
+<div class="planner-input-group">
+    <label for="plannerSubject">Subject</label>
+    <input
+        type="text"
+        id="plannerSubject"
+        placeholder="Enter subject name"
+        required
+    >
+</div>
+            <div class="planner-input-group">
+                <label for="plannerDate">Date</label>
+                <input type="date" id="plannerDate" required>
+            </div>
+
+            <div class="planner-input-group">
+                <label for="plannerTime">Time</label>
+                <input type="time" id="plannerTime" required>
+            </div>
+
+            <div class="planner-input-group">
+                <label for="plannerDuration">Duration (Minutes)</label>
+                <input
+                    type="number"
+                    id="plannerDuration"
+                    min="1"
+                    placeholder="60"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="addPlannerTask">
+                + Add Study Task
+            </button>
+        </form>
+    </div>
+
+    <!-- Task List -->
+    <div class="planner-schedule-card">
+        <div class="planner-view-heading">
+            <div>
+                <span class="section-tag">YOUR TASKS</span>
+                <h3>Study Task List</h3>
+            </div>
+
+            <select id="plannerFilter">
+                <option value="all">All Tasks</option>
+                <option value="today">Today's Tasks</option>
+                <option value="upcoming">Upcoming Tasks</option>
+                <option value="completed">Completed Tasks</option>
+            </select>
+        </div>
+
+        <div id="plannerTaskList" class="planner-task-list"></div>
+    </div>
+</section>
+
+        <!-- DAILY GOALS -->
+
+        <section class="goals-section" id="goalsArea">
+            <div class="section-heading">
+                <span class="eyebrow">STAY CONSISTENT</span>
+                <h2>My Daily Goals</h2>
+                <p>Turn your plans into daily progress.</p>
+            </div>
+            <div class="goal-form">
+                <input type="text" id="goalInput" placeholder="What do you want to achieve today?">
+                <button type="button" id="addGoalBtn">+ Add Goal</button>
+            </div>
+<div id="goalsList"></div>
+            <p id="goalProgress">Completed: 0/0</p>
+        </section>
+
+        <!-- STUDY TIMER -->
+
+        <section class="timer-section" id="timerArea">
+            <div class="timer-decoration">◷</div>
+            <span class="eyebrow">FOCUS MODE</span>
+            <h2>Study Time Tracker</h2>
+            <p>Make every focused minute count.</p>
+            <h1 id="studyTimer">00:00:00</h1>
+           <div class="timer-actions">
+    <button type="button" id="startStudyBtn">▶ Start Study</button>
+    <button type="button" id="stopStudyBtn">■ Stop Study</button>
+    <button type="button" id="resetStudyBtn">↻ Reset</button>
+</div> <p id="timerMessage">Ready to study?</p>
+        </section>
+
+        <!-- SUBJECTS -->
+
+        <section class="subject-section" id="subjectsArea">
+            <div class="section-heading">
+                <span class="eyebrow">YOUR LEARNING LIBRARY</span>
+                <h2>My Subjects</h2>
+                <p>Organise your subjects and jump into learning.</p>
+            </div>
+            <div class="subject-form">
+                <input type="text" id="subjectInput" placeholder="Enter a subject name...">
+                <button id="addSubjectBtn" type="button">+ Add Subject</button>
+            </div>
+            <div id="subjectList" class="subject-list"></div>
+        </section>
+
+        <footer class="dashboard-footer">
+            <span>✦ LEARNOVA AI</span>
+            <p>Learn smarter. Grow beyond.</p>
+        </footer>
+
+    </div>
+</div>
+</section>
+
+
+<!-- STUDENT PERSONAL PROFILE -->
+
+<section id="studentProfileArea" class="content-section hidden">
+
+    <button type="button" id="backToDashboardFromProfile">
+        ← Back to Dashboard
+    </button>
+
+    <div class="dashboard-heading">
+        <div>
+            <span class="eyebrow">YOUR PERSONAL DETAILS</span>
+            <h2>My Profile</h2>
+            <p class="dashboard-subtitle">
+                Manage your personal and academic information.
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <form id="studentProfileForm">
+
+            <h3>Personal Information</h3>
+
+            <div class="profile-form-grid">
+
+                <div class="profile-form-group">
+                    <label for="editStudentName">Full Name</label>
+                    <input type="text" id="editStudentName" required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentEmail">Email Address</label>
+                    <input type="email" id="editStudentEmail" readonly>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentMobile">Mobile Number</label>
+                    <input type="tel" id="editStudentMobile">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentDOB">Date of Birth</label>
+                    <input type="date" id="editStudentDOB">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentStream">Stream</label>
+                    <input type="text" id="editStudentStream">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentCourse">Course / Branch</label>
+                    <input type="text" id="editStudentCourse">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentCollege">College / Institution</label>
+                    <input type="text" id="editStudentCollege">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentYear">Class / Year</label>
+                    <input type="text" id="editStudentYear">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentRoll">Roll Number</label>
+                    <input type="text" id="editStudentRoll">
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="editStudentAge">Age</label>
+                    <input type="number" id="editStudentAge" min="1">
+                </div>
+
+            </div>
+
+            <button type="submit" id="saveStudentProfileBtn">
+                Save Changes
+            </button>
+
+            <p id="studentProfileMessage"></p>
+
+        </form>
+    </div>
+
+    <!-- PROFILE PICTURE -->
+
+    <div class="profile-card" style="margin-top: 20px;">
+        <h3>Profile Picture</h3>
+        <p>Choose an avatar for your learning profile.</p>
+
+        <button type="button" id="openAvatarSelectionBtn">
+            Choose Avatar
+        </button>
+    </div>
+
+</section>
+
+<!-- AVATAR SELECTION PAGE -->
+
+<section id="avatarSelectionPage" class="content-section hidden">
+
+    <button type="button" id="backToProfileFromAvatar">
+        ← Back to My Profile
+    </button>
+
+    <div class="dashboard-heading">
+        <div>
+            <span class="eyebrow">PERSONALIZE YOUR SPACE</span>
+            <h2>Choose Your Avatar</h2>
+            <p class="dashboard-subtitle">
+                Select an avatar for your learning profile.
+            </p>
+        </div>
+    </div>
+
+<section class="avatar-selection-section" id="avatarSelection">
+
+    <div class="avatar-heading">
+        <span class="profile-label">✦ PERSONALIZE YOUR SPACE</span>
+        <h2>Choose Your Avatar</h2>
+        <p>Find a character that matches your personality!</p>
+    </div>
+
+    <div class="avatar-grid" id="avatarGrid">
+
+        <!-- EMILY -->
+        <button class="avatar-option active" data-avatar="girl1" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/emily.svg" alt="Emily anime avatar">
+            </div>
+            <span>Emily</span>
+        </button>
+
+        <!-- ALEX -->
+        <button class="avatar-option" data-avatar="boy1" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/alex.svg" alt="Alex anime avatar">
+            </div>
+            <span>Alex</span>
+        </button>
+
+        <!-- SOPHIA -->
+        <button class="avatar-option" data-avatar="girl2" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/sophia.svg" alt="Sophia anime avatar">
+            </div>
+            <span>Sophia</span>
+        </button>
+
+        <!-- RYAN -->
+        <button class="avatar-option" data-avatar="boy2" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/ryan.svg" alt="Ryan anime avatar">
+            </div>
+            <span>Ryan</span>
+        </button>
+
+        <!-- MIA -->
+        <button class="avatar-option" data-avatar="girl3" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/mia.svg" alt="Mia anime avatar">
+            </div>
+            <span>Mia</span>
+        </button>
+
+        <!-- NOAH -->
+        <button class="avatar-option" data-avatar="boy3" type="button">
+            <div class="avatar-art">
+                <img src="assets/avatars/noah.svg" alt="Noah anime avatar">
+            </div>
+            <span>Noah</span>
+        </button>
+
+    </div>
+
+    <div class="media-avatar-upload" style="margin:25px auto;padding:22px;text-align:center;border:2px dashed #a78bfa;border-radius:16px;max-width:420px;">
+        <h3>?? Choose Photo from Media</h3>
+        <p>Upload your own profile picture</p>
+        <input type="file" id="avatarMediaInput" accept="image/*" hidden>
+        <label for="avatarMediaInput" style="display:inline-block;padding:12px 22px;background:#7654c8;color:white;border-radius:10px;cursor:pointer;">
+            Choose Photo
+        </label>
+        <div id="mediaAvatarPreview" style="margin-top:15px;"></div>
+    </div>
+
+<div id="avatarCropper" class="avatar-cropper hidden">
+    <h3>Adjust Your Profile Photo</h3>
+    <p>Drag the photo and zoom to choose your preferred area.</p>
+
+    <div id="cropViewport" class="crop-viewport">
+        <img id="cropImage" alt="Crop your profile photo">
+    </div>
+
+    <div class="crop-zoom-controls">
+        <span>-</span>
+        <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1">
+        <span>+</span>
+    </div>
+
+    <div class="crop-actions">
+        <button type="button" id="cancelCropBtn">Cancel</button>
+        <button type="button" id="saveCroppedPhotoBtn">Save Cropped Photo</button>
+    </div>
+</div>
+
+    <div class="avatar-preview">
+        <div id="selectedAvatarPreview" class="avatar-preview-character"></div>
+        <div class="avatar-preview-info">
+            <h3 id="selectedAvatarName">Emily</h3>
+            <p>Your learning identity</p>
+        </div>
+        <button type="button" id="saveAvatarBtn">Save Avatar</button>
+    </div>
+
+</section>
+
+</section>
+<!-- SUBJECT STUDY PAGE -->
+
+<section id="studyPage" class="study-page hidden">
+
+    <div class="study-page-header">
+        <button id="backBtn">← Back to Dashboard</button>
+        <span class="eyebrow">YOUR PERSONAL STUDY SPACE</span>
+        <h2 id="selectedSubject">Subject Name</h2>
+        <p>Everything you need to understand, practise and remember.</p>
+    </div>
+
+    <div class="study-page-grid">
+
+        <div class="study-content">
+            <span class="eyebrow">YOUR KNOWLEDGE BASE</span>
+            <h3>▤ Study Materials & Notes</h3>
+            <p>Create and organise your study notes.</p>
+            <label for="noteTitle">Note Title</label>
+            <input type="text" id="noteTitle" placeholder="Enter note title">
+            <label for="noteContent">Your Notes</label>
+            <textarea id="noteContent" placeholder="Write your study notes here..." rows="5"></textarea>
+            <button id="saveNoteBtn" class="primary-btn">Save Notes <span>→</span></button>
+            <hr>
+            <h3>📂 Upload PDF Notes</h3>
+            <input type="file" id="pdfUpload" accept=".pdf,application/pdf">
+            <div id="pdfList"></div>
+            <div id="notesList"></div>
+        </div>
+
+        <div class="study-content" id="aiAssistantSection">
+            <span class="eyebrow">YOUR AI STUDY PARTNER</span>
+            <h3>✦ Learnova AI Assistant</h3>
+            <p>Ask questions and understand difficult concepts easily.</p>
+            <textarea id="aiQuestion" placeholder="Ask any study-related question..." rows="4"></textarea>
+            <button type="button" id="askAIButton" class="primary-btn">Ask Learnova AI <span>→</span></button>
+            <div id="aiResponse"></div>
+        </div>
+
+        <div class="study-content" id="quizSection">
+            <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
+            <h3>▧ Smart Quiz</h3>
+            <p>Challenge yourself and learn from every question.</p>
+            <p id="questionNumber">Question 1 of 5</p>
+            <h3 id="question">Loading question...</h3>
+            <div class="quiz-options" id="quizOptions"></div>
+            <button id="nextQuestionBtn" class="primary-btn">Next Question</button>
+            <p id="quizFeedback"></p>
+            <p id="quizScore"></p>
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+<script src="script.js" defer></script>
+</body>
+</html>
+

@@ -197,22 +197,33 @@ def get_students():
         return conn.execute("SELECT * FROM students ORDER BY id DESC").fetchall()
 
 
-def update_student_profile(
-    student_id,
-    name,
-    age,
-    course,
-    mobile,
-    class_year,
-    stream,
-    institution,
-    roll_number,
-    date_of_birth,
-):
-    """Update a student's profile fields; return the fresh row or None."""
+def get_student_by_email(email):
+    """Return a student by email address."""
     with _connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
+        return conn.execute(
+            "SELECT * FROM students WHERE email = ?",
+            (email.lower().strip(),),
+        ).fetchone()
+
+
+def update_student_profile(student_id, *args):
+    """Update student profile; supports dictionary and legacy positional calls."""
+    if len(args) == 1 and isinstance(args[0], dict):
+        data = args[0]
+        values = (
+            data.get("name"), data.get("age"), data.get("course"),
+            data.get("mobile_number", data.get("mobile")),
+            data.get("class_year"), data.get("stream"),
+            data.get("institution"), data.get("roll_number"),
+            data.get("date_of_birth"),
+        )
+    elif len(args) == 9:
+        values = args
+    else:
+        raise TypeError("Expected a profile dictionary or 9 profile fields")
+
+    with _connection() as conn:
+        cursor = conn.execute(
             """
             UPDATE students SET
                 name = ?, age = ?, course = ?, mobile_number = ?,
@@ -220,22 +231,14 @@ def update_student_profile(
                 roll_number = ?, date_of_birth = ?
             WHERE id = ?
             """,
-            (
-                name, age, course, mobile,
-                class_year, stream, institution,
-                roll_number, date_of_birth, student_id,
-            ),
+            (*values, student_id),
         )
-
         if cursor.rowcount == 0:
             return None
-
-        return cursor.execute(
+        return conn.execute(
             "SELECT * FROM students WHERE id = ?", (student_id,)
         ).fetchone()
 
-
-# --- Study plans -------------------------------------------------------------------
 
 def add_study_plan(student_id, subject, task, study_date):
     """Add a study plan."""
@@ -261,8 +264,7 @@ def get_study_plans(student_id):
             (student_id,),
         ).fetchall()
 
-
-# --- Quiz results -------------------------------------------------------------------
+# --- Quiz results ---------------------------------------------------------------
 
 def add_quiz_result(student_id, subject, total_questions, correct_answers, score):
     """Save quiz result."""
@@ -281,21 +283,15 @@ def get_quiz_results(student_id):
     """Get quiz results for a student."""
     with _connection() as conn:
         return conn.execute(
-            """
-            SELECT * FROM quiz_results
-            WHERE student_id = ?
-            ORDER BY quiz_date DESC
-            """,
+            "SELECT * FROM quiz_results WHERE student_id = ? ORDER BY quiz_date DESC",
             (student_id,),
         ).fetchall()
 
 
-# --- Quiz attempts -------------------------------------------------------------------
+# --- Quiz attempts ---------------------------------------------------------------
 
 def save_quiz_attempt(student_id, topic, score, total_questions):
-    """Persist a quiz attempt and return its new id."""
     percentage = (score / total_questions) * 100 if total_questions > 0 else 0
-
     with _connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -310,22 +306,16 @@ def save_quiz_attempt(student_id, topic, score, total_questions):
 
 
 def get_quiz_attempts(student_id):
-    """Return attempts for a student, newest first."""
     with _connection() as conn:
         return conn.execute(
-            """
-            SELECT * FROM quiz_attempts
-            WHERE student_id = ?
-            ORDER BY attempted_at DESC
-            """,
+            "SELECT * FROM quiz_attempts WHERE student_id = ? ORDER BY attempted_at DESC",
             (student_id,),
         ).fetchall()
 
 
-# --- Quiz responses --------------------------------------------------------------------
+# --- Quiz responses ---------------------------------------------------------------
 
 def save_quiz_response(attempt_id, question_id, selected_answer, is_correct):
-    """Persist one per-question response for an attempt."""
     with _connection() as conn:
         conn.execute(
             """
@@ -338,7 +328,6 @@ def save_quiz_response(attempt_id, question_id, selected_answer, is_correct):
 
 
 def get_quiz_responses(attempt_id):
-    """Return all per-question responses for an attempt."""
     with _connection() as conn:
         return conn.execute(
             "SELECT * FROM quiz_responses WHERE attempt_id = ?",
@@ -346,15 +335,13 @@ def get_quiz_responses(attempt_id):
         ).fetchall()
 
 
-# --- Diagnostics -------------------------------------------------------------------------
+# --- Diagnostics -----------------------------------------------------------------
 
 def check_password_data():
-    """Debug helper: report password-hash health for every student row."""
     with _connection() as conn:
         rows = conn.execute(
             "SELECT email, password_hash FROM students"
         ).fetchall()
-
     for row in rows:
         print(
             row["email"],
@@ -362,3 +349,46 @@ def check_password_data():
             "FORMAT OK:",
             bool(row["password_hash"]) and "$" in row["password_hash"],
         )
+
+
+def save_study_plan(student_id, subject, task, study_date):
+    with _connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO study_plans (student_id, subject, task, study_date)
+            VALUES (?, ?, ?, ?)
+            """,
+            (student_id, subject, task, study_date),
+        )
+    return True
+
+
+def update_study_plan(plan_id, subject, task, study_date):
+    with _connection() as conn:
+        cursor = conn.execute(
+            """
+            UPDATE study_plans
+            SET subject = ?, task = ?, study_date = ?
+            WHERE id = ?
+            """,
+            (subject, task, study_date, plan_id),
+        )
+        return cursor.rowcount > 0
+
+
+def update_study_plan_status(plan_id, status):
+    with _connection() as conn:
+        cursor = conn.execute(
+            "UPDATE study_plans SET status = ? WHERE id = ?",
+            (status, plan_id),
+        )
+        return cursor.rowcount > 0
+
+
+def delete_study_plan(plan_id):
+    with _connection() as conn:
+        cursor = conn.execute(
+            "DELETE FROM study_plans WHERE id = ?",
+            (plan_id,),
+        )
+        return cursor.rowcount > 0
