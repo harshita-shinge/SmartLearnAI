@@ -62,16 +62,9 @@ class PerformanceDashboard:
 
         performance = result["performance"]
 
-        scores = [
-            details["average_score"]
-            for details in performance.values()
-        ]
-
         return {
             "topics_attempted": len(performance),
-            "overall_average": round(
-                sum(scores) / len(scores), 2
-            ) if scores else 0,
+            "overall_average": result["overall_average"],
             "strong_topics": [
                 topic for topic, details in performance.items()
                 if details["performance"] == "Strong"
@@ -79,7 +72,6 @@ class PerformanceDashboard:
             "weak_topics": result["weak_topics"],
             "recommendations": result["recommendations"],
         }
-
 
 def get_student_performance(student_id: int) -> dict:
     """Backward-compatible module-level function."""

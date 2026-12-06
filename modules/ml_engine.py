@@ -167,6 +167,8 @@ class PerformanceAnalyzer:
 
         return "Strong"
 
+
+
     @staticmethod
     def get_weak_topics(
         performance_results: Dict[str, Dict]
@@ -175,8 +177,9 @@ class PerformanceAnalyzer:
         return [
             topic
             for topic, details in performance_results.items()
-            if details["performance"] == "Weak"
-        ]
+            if details["performance"] in ("Weak", "Needs Revision")
+    ]
+
 
     @staticmethod
     def generate_recommendations(
@@ -185,12 +188,11 @@ class PerformanceAnalyzer:
 
         return {
             topic: (
-                "Revise the fundamentals and attempt "
-                "another practice quiz."
+                "Revise the fundamentals, practise more questions, "
+                "and attempt another quiz to improve your score."
             )
             for topic in weak_topics
         }
-
 
 # --- Prediction: ML model access ---------------------------------------------
 
@@ -279,6 +281,23 @@ class ProgressService:
                 "message": "No quiz attempts found for this student."
             }
 
+        # Calculate attempt-weighted overall average
+        total_score = sum(
+            float(attempt["score"])
+            for attempt in student_attempts
+        )
+
+        total_questions = sum(
+            int(attempt["total_questions"])
+            for attempt in student_attempts
+        )
+
+        overall_average = (
+            round((total_score / total_questions) * 100, 2)
+            if total_questions > 0
+            else 0
+        )
+
         performance = self._analyzer.analyze_topic_performance(
             student_attempts
         )
@@ -291,13 +310,11 @@ class ProgressService:
 
         return {
             "performance": performance,
+            "overall_average": overall_average,
             "weak_topics": weak_topics,
             "recommendations": recommendations,
         }
-
-
-# --- Backward-compatible module-level API ------------------------------------
-
+# ------------- Backward-compatible module-level API ------------------------------------|
 def analyze_topic_performance(attempts: List[Dict]) -> Dict:
     return PerformanceAnalyzer.analyze_topic_performance(attempts)
 
