@@ -18,6 +18,8 @@ import plotly.express as px
 from modules.quiz import evaluate_and_save_quiz
 from modules.quiz_generator import generate_quiz, QuizGenerationError
 from smart_learning_app import database
+from datetime import date
+from modules.planner import generate_study_plan
 
 # --- Dashboard -----------------------------------------------------------------
 def render_dashboard(student):
@@ -208,9 +210,89 @@ def render_study_materials(student):
 
 
 def render_study_planner(student):
-    st.title("📅 Study Planner")
-    st.write("Organize your daily study tasks.")
-    st.info("Study Planner functionality will be connected here.")
+    st.title("📅 Personalized Study Planner")
+    st.write("Plan your study sessions and improve your weak subjects.")
+
+    student_id = student["id"]
+
+    st.subheader("➕ Add Study Task")
+
+    with st.form("study_plan_form", clear_on_submit=True):
+        col1, col2 = st.columns(2)
+
+        subject = col1.text_input("Subject Name")
+        study_date = col2.date_input(
+            "Study Date",
+            min_value=date.today()
+        )
+        task = st.text_input("What do you want to study?")
+
+        submitted = st.form_submit_button("Save Study Task")
+
+    if submitted:
+        if not subject.strip() or not task.strip():
+            st.error("Please enter both subject and task.")
+        else:
+            database.add_study_plan(
+                student_id,
+                subject.strip(),
+                task.strip(),
+                study_date.isoformat()
+            )
+            st.success("Study task saved successfully!")
+            st.rerun()
+
+    st.divider()
+
+    st.subheader("🎯 Recommended Study Plan")
+
+    dashboard = PerformanceDashboard()
+    performance = dashboard.get_student_performance(student_id)
+
+    if "message" in performance:
+        st.info(
+            "Attempt a quiz first to receive personalized "
+            "recommendations based on your performance."
+        )
+    else:
+        subjects = [
+            {
+                "name": topic,
+                "score": details["average_score"]
+            }
+            for topic, details in performance["performance"].items()
+        ]
+
+        recommendations = generate_study_plan(subjects)
+
+        for item in recommendations:
+            with st.container(border=True):
+                st.markdown(f"### 📚 {item['subject']}")
+
+                col1, col2, col3 = st.columns(3)
+
+                col1.metric("Quiz Score", f"{item['score']}%")
+                col2.metric("Priority", item["priority"])
+                col3.metric("Study Duration", f"{item['duration']} min")
+
+                st.write("**Recommended Activity:**")
+                st.write(item["activity"])
+
+    st.divider()
+
+    st.subheader("📋 My Saved Study Tasks")
+
+    saved_plans = database.get_study_plans(student_id)
+
+    if saved_plans:
+        for plan in saved_plans:
+            with st.container(border=True):
+                st.markdown(f"**{plan['subject']}**")
+                st.write(f"Task: {plan['task']}")
+                st.write(f"Study Date: {plan['study_date']}")
+                st.write(f"Status: {plan['status']}")
+    else:
+        st.info("You haven't added any study tasks yet.")
 
 
 # --- Quiz Generator -----------------------------------------------------------------
