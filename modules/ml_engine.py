@@ -255,7 +255,7 @@ class ScorePredictor:
 # --- Orchestration service ----------------------------------------------------
 
 class ProgressService:
-    """Combines repository access and performance analytics."""
+    """Combines repository access, analytics and ML predictions."""
 
     def __init__(
         self,
@@ -265,6 +265,7 @@ class ProgressService:
 
         self._repository = repository
         self._analyzer = analyzer or PerformanceAnalyzer()
+        self._predictor = ScorePredictor()
 
     def analyze_student_progress(self, student_id: int) -> Dict:
 
@@ -277,7 +278,6 @@ class ProgressService:
                 "message": "No quiz attempts found for this student."
             }
 
-        # Calculate attempt-weighted overall average
         total_score = sum(
             float(attempt["score"])
             for attempt in student_attempts
@@ -304,11 +304,44 @@ class ProgressService:
             self._analyzer.generate_recommendations(weak_topics)
         )
 
+        # Generate ML predictions separately for each topic.
+        topic_scores = {}
+
+        for attempt in student_attempts:
+            topic = attempt["topic"]
+            topic_scores.setdefault(topic, []).append(
+                float(attempt["percentage"])
+            )
+
+        predicted_scores = {}
+
+        for topic, scores in topic_scores.items():
+            previous_average = sum(scores) / len(scores)
+            last_score = scores[-1]
+            score_trend = (
+                scores[-1] - scores[-2]
+                if len(scores) > 1 else 0
+            )
+
+            try:
+                predicted_scores[topic] = (
+                    self._predictor.predict_next_score(
+                        previous_average,
+                        last_score,
+                        score_trend,
+                        len(scores),
+                    )
+                )
+            except ModelNotAvailableError:
+                predicted_scores = {}
+                break
+
         return {
             "performance": performance,
             "overall_average": overall_average,
             "weak_topics": weak_topics,
             "recommendations": recommendations,
+            "predicted_scores": predicted_scores,
         }
 # ------------- Backward-compatible module-level API ------------------------------------|
 def analyze_topic_performance(attempts: List[Dict]) -> Dict:

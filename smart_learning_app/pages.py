@@ -17,6 +17,8 @@ import plotly.express as px
 
 from modules.quiz import evaluate_and_save_quiz
 from modules.quiz_generator import generate_quiz, QuizGenerationError
+from modules.pdf_processor import extract_pdf_text, PdfProcessingError
+
 from smart_learning_app import database
 from datetime import date
 from modules.planner import generate_study_plan
@@ -202,12 +204,47 @@ def render_ai_tutor(student):
     st.write("Your personal AI learning assistant.")
     st.info("AI Tutor functionality will be connected here.")
 
-
 def render_study_materials(student):
     st.title("📚 Study Materials")
-    st.write("Access and manage your study materials.")
-    st.info("Study Materials functionality will be connected here.")
+    st.write("Upload your PDF notes to generate AI-powered quizzes.")
 
+    uploaded_file = st.file_uploader(
+        "Upload your study notes (PDF)",
+        type=["pdf"],
+        key="study_material_pdf",
+    )
+
+    if uploaded_file is not None:
+        try:
+            with st.spinner("Extracting text from your PDF..."):
+                pdf_pages = extract_pdf_text(uploaded_file)
+
+            st.session_state["pdf_pages"] = pdf_pages
+            st.session_state["pdf_filename"] = uploaded_file.name
+
+            st.success(f"Successfully processed: {uploaded_file.name}")
+
+            total_pages = len(pdf_pages)
+            total_characters = sum(
+                len(page.get("text", "")) for page in pdf_pages
+            )
+
+            col1, col2 = st.columns(2)
+            col1.metric("Pages Extracted", total_pages)
+            col2.metric("Characters Extracted", total_characters)
+
+            with st.expander("Preview extracted text"):
+                for page in pdf_pages[:3]:
+                    st.markdown(f"**Page {page['page']}**")
+                    st.write(page["text"][:1000])
+
+            st.info(
+                "Your notes are ready. Open Quiz Generator "
+                "to generate questions from them."
+            )
+
+        except PdfProcessingError as error:
+            st.error(str(error))
 
 def render_study_planner(student):
     st.title("📅 Personalized Study Planner")
@@ -410,16 +447,12 @@ def render_quiz(student):
 
 
 # --- Performance Analytics ------------------------------------------------------------
-
-# --- Performance Analytics ------------------------------------------------------------
-
 def render_analytics(student):
     st.title("📊 Performance Analytics")
     st.write(f"Your progress, {student['name']}!")
 
     dashboard = PerformanceDashboard()
 
-    # Fetch performance data for the logged-in student
     results = dashboard.get_student_performance(student["id"])
 
     if "message" in results:
@@ -432,20 +465,38 @@ def render_analytics(student):
     # Performance summary
     col1, col2, col3 = st.columns(3)
 
-    col1.metric(
-        "Topics Attempted",
-        summary["topics_attempted"]
-    )
+    col1.metric("Topics Attempted", summary["topics_attempted"])
+    col2.metric("Overall Average", f"{summary['overall_average']}%")
+    col3.metric("Strong Topics", len(summary["strong_topics"]))
 
-    col2.metric(
-        "Overall Average",
-        f"{summary['overall_average']}%"
-    )
+    st.divider()
 
-    col3.metric(
-        "Strong Topics",
-        len(summary["strong_topics"])
-    )
+    # ML-based score predictions
+    st.subheader("🤖 AI-Based Score Predictions")
+
+    predicted_scores = results.get("predicted_scores", {})
+
+    if predicted_scores:
+        prediction_columns = st.columns(len(predicted_scores))
+
+        for column, (topic, score) in zip(
+            prediction_columns,
+            predicted_scores.items()
+        ):
+            column.metric(
+                f"{topic} - Predicted Next Score",
+                f"{score}%"
+            )
+
+        st.caption(
+            "Predictions are estimates generated using your "
+            "previous quiz performance."
+        )
+    else:
+        st.info(
+            "Score predictions are currently unavailable. "
+            "Your performance analytics are still available."
+        )
 
     st.divider()
 
@@ -491,7 +542,6 @@ def render_analytics(student):
         st.write(", ".join(summary["strong_topics"]))
     else:
         st.info("Keep practising to build strong topics!")
-
 # --- Registry (Open/Closed: add a page here, nowhere else) ------------------------------
 
 PAGE_REGISTRY = {
