@@ -1,19 +1,9 @@
-<<<<<<< HEAD
 """
 Study planner.
 
-Design notes:
-  - `PriorityStrategy` abstracts the score->priority/duration/activity rules
-    (Strategy pattern), so a new grading policy is a new class, not an
-    `if/elif` chain edit (Open/Closed).
-  - `StudyPlanner` is the pure orchestration; no I/O, no printing.
-  - The `__main__` demo is preserved at the bottom for parity with the
-    original file's behavior.
+Uses the Strategy pattern for score-based study priorities
+and supports saving generated plans to the SQLite database.
 """
-=======
-from smart_learning_app import database
-def get_priority(score):
->>>>>>> e82592d (Uploading changes)
 
 from __future__ import annotations
 
@@ -21,8 +11,10 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Dict, List
 
+from smart_learning_app import database
 
-# --- Priority policy (Strategy pattern) ---------------------------------------
+
+# --- Priority policy ----------------------------------------------------------
 
 @dataclass(frozen=True)
 class PriorityRule:
@@ -34,40 +26,38 @@ class PriorityRule:
     activity: str
 
     @classmethod
-    def for_score(cls, score: float, rules: List["PriorityRule"]) -> "PriorityRule":
-        """Return the first rule whose threshold the score is below."""
+    def for_score(
+        cls, score: float, rules: List["PriorityRule"]
+    ) -> "PriorityRule":
         for rule in rules:
             if score < rule.min_score:
                 return rule
-        return rules[-1]  # highest tier is the fallback
+        return rules[-1]
 
 
 class PriorityStrategy(ABC):
-    """Pluggable policy for mapping a score to a study plan entry."""
 
     @abstractmethod
     def get_rule(self, score: float) -> PriorityRule:
-        """Return the plan rule that applies to the given score."""
+        pass
 
 
 class DefaultPriorityStrategy(PriorityStrategy):
-    """Mirrors the original hardcoded thresholds exactly."""
 
     RULES: List[PriorityRule] = [
         PriorityRule(40, "Very High", 60, "Revise concepts and solve practice questions"),
-        PriorityRule(60, "High",      45, "Revise concepts and solve practice questions"),
-        PriorityRule(80, "Medium",    30, "Practice questions and revise key points"),
-        PriorityRule(101, "Low",      15, "Practice questions and revise key points"),
+        PriorityRule(60, "High", 45, "Revise concepts and solve practice questions"),
+        PriorityRule(80, "Medium", 30, "Practice questions and revise key points"),
+        PriorityRule(101, "Low", 15, "Practice questions and revise key points"),
     ]
 
     def get_rule(self, score: float) -> PriorityRule:
         return PriorityRule.for_score(score, self.RULES)
 
 
-# --- Planner -------------------------------------------------------------------
+# --- Planner ------------------------------------------------------------------
 
 class StudyPlanner:
-    """Builds a prioritized study plan from subject scores."""
 
     def __init__(self, strategy: PriorityStrategy | None = None) -> None:
         self._strategy = strategy or DefaultPriorityStrategy()
@@ -92,10 +82,8 @@ class StudyPlanner:
             "activity": rule.activity,
         }
 
-def generate_and_save_study_plan(subjects, student_id, study_date):
 
-<<<<<<< HEAD
-# --- Backward-compatible module-level API --------------------------------------
+# --- Backward-compatible module-level API ------------------------------------
 
 def get_priority(score: float) -> str:
     return StudyPlanner().generate_study_plan(
@@ -113,13 +101,12 @@ def generate_study_plan(subjects: List[Dict]) -> List[Dict]:
     return StudyPlanner().generate_study_plan(subjects)
 
 
-# --- Self-test (preserved from original) ---------------------------------------
+# --- Database integration -----------------------------------------------------
 
-=======
+def generate_and_save_study_plan(subjects, student_id, study_date):
     study_plan = generate_study_plan(subjects)
 
     for task in study_plan:
-
         database.save_study_plan(
             student_id,
             task["subject"],
@@ -128,9 +115,10 @@ def generate_study_plan(subjects: List[Dict]) -> List[Dict]:
         )
 
     return study_plan
-    
-# Test the planner independently
->>>>>>> e82592d (Uploading changes)
+
+
+# --- Self-test ----------------------------------------------------------------
+
 if __name__ == "__main__":
 
     subjects = [
