@@ -20,12 +20,72 @@ from typing import Dict, List
 import joblib
 import pandas as pd
 
-
 # --- Exceptions ---------------------------------------------------------------
 
 class ModelNotAvailableError(Exception):
     """Raised when the performance model file is missing or unreadable."""
 
+
+def normalize_topic(topic: str) -> str:
+    """Normalize topic names and common aliases."""
+    normalized = " ".join(
+        str(topic).strip().split()
+    ).casefold()
+
+    topic_aliases = {
+        "stats": "statistics",
+        "stat": "statistics",
+        "ml": "machine learning",
+        "ai": "artificial intelligence",
+        "nlp": "natural language processing",
+        "cv": "computer vision",
+        "dl": "deep learning",
+        "nn": "neural networks",
+        "rnn": "recurrent neural networks",
+        "cnn": "convolutional neural networks",
+        "gan": "generative adversarial networks",
+        "svm": "support vector machines",
+        "dt": "decision trees",
+        "rf": "random forests",
+        "kmeans": "k-means clustering",
+        "pca": "principal component analysis",
+        "lda": "linear discriminant analysis",
+        "regression": "linear regression",
+        "logistic": "logistic regression",
+        "bayes": "bayesian methods",
+        "knn": "k-nearest neighbors",
+        "ensemble": "ensemble methods",
+        "boosting": "gradient boosting",
+        "adaboost": "adaptive boosting",
+        "xgboost": "extreme gradient boosting",
+        "lightgbm": "light gradient boosting machine",
+        "catboost": "categorical boosting",
+        "os": "operating systems",
+        "db": "databases",
+        "dbms": "database management systems",
+        "cn": "computer networks",
+        "sql": "structured query language",
+        "nosql": "not only sql",
+        "api": "application programming interface",
+        "oop": "object-oriented programming",
+        "fp": "functional programming",
+        "ci": "continuous integration",
+        "cd": "continuous deployment",
+        "devops": "development and operations",
+        "cloud": "cloud computing",
+        "aws": "amazon web services",
+        "azure": "microsoft azure",
+        "gcp": "google cloud platform",
+        "docker": "containerization",
+        "kubernetes": "container orchestration",
+        "mlops": "machine learning operations",
+        "aiops": "artificial intelligence operations",
+        "dsa": "data structures and algorithms",
+        "algo": "algorithms",
+        "ds": "data science",
+    }
+
+    return topic_aliases.get(normalized, normalized)
 
 # --- Repository: data access --------------------------------------------------
 
@@ -133,25 +193,37 @@ class PerformanceAnalyzer:
         attempts: List[Dict]
     ) -> Dict[str, Dict]:
 
-        topic_scores: Dict[str, List[float]] = {}
+        topic_scores = {}
 
         for attempt in attempts:
-            topic = attempt["topic"]
+            topic = str(attempt["topic"]).strip()
+            key = normalize_topic(topic)
             percentage = float(attempt["percentage"])
 
-            topic_scores.setdefault(topic, []).append(percentage)
+            if not key:
+                continue
 
-        return {
-            topic: {
-                "average_score": round(
-                    sum(scores) / len(scores), 2
-                ),
-                "performance": cls._classify(
-                    sum(scores) / len(scores)
-                ),
+            if key not in topic_scores:
+                topic_scores[key] = {
+                    "display_name": topic,
+                    "scores": []
+                }
+
+            topic_scores[key]["scores"].append(percentage)
+
+        results = {}
+
+        for topic_data in topic_scores.values():
+            topic = topic_data["display_name"]
+            scores = topic_data["scores"]
+            average = sum(scores) / len(scores)
+
+            results[topic] = {
+                "average_score": round(average, 2),
+                "performance": cls._classify(average),
             }
-            for topic, scores in topic_scores.items()
-        }
+
+        return results
 
     @classmethod
     def _classify(cls, average: float) -> str:
@@ -163,8 +235,6 @@ class PerformanceAnalyzer:
             return "Needs Revision"
 
         return "Strong"
-
-
 
     @staticmethod
     def get_weak_topics(
@@ -303,19 +373,32 @@ class ProgressService:
         recommendations = (
             self._analyzer.generate_recommendations(weak_topics)
         )
+# Generate ML predictions separately for each normalized topic.
 
-        # Generate ML predictions separately for each topic.
         topic_scores = {}
 
         for attempt in student_attempts:
-            topic = attempt["topic"]
-            topic_scores.setdefault(topic, []).append(
+            topic = str(attempt["topic"]).strip()
+            key = normalize_topic(topic)
+
+            if not key:
+                continue
+
+            if key not in topic_scores:
+                topic_scores[key] = {
+                    "display_name": topic,
+                    "scores": []
+                }
+
+            topic_scores[key]["scores"].append(
                 float(attempt["percentage"])
             )
 
         predicted_scores = {}
 
-        for topic, scores in topic_scores.items():
+        for data in topic_scores.values():
+            topic = data["display_name"]
+            scores = data["scores"]
             previous_average = sum(scores) / len(scores)
             last_score = scores[-1]
             score_trend = (
