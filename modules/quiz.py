@@ -79,7 +79,7 @@ class QuizEvaluator:
 # --- Persistence orchestration ----------------------------------------------
 
 class QuizAttemptRecorder:
-    """Grades a quiz, then saves the attempt through a repository."""
+    """Grades a quiz, then saves the attempt and individual responses."""
 
     def __init__(self, repository: AttemptRepository) -> None:
         self._repository = repository
@@ -91,14 +91,30 @@ class QuizAttemptRecorder:
         student_id: int,
         topic: str,
     ) -> QuizResult:
+
         result = QuizEvaluator().evaluate(questions, student_answers)
 
         if result.total > 0:
+            responses = []
+
+            for index, question in enumerate(questions):
+                selected_answer = student_answers.get(index)
+
+                responses.append({
+                    "question_id": index,
+                    "selected_answer": selected_answer,
+                    "is_correct": (
+                        selected_answer is not None
+                        and selected_answer == question["correct_answer"]
+                    ),
+                })
+
             self._repository.save_attempt(
                 student_id,
                 topic,
                 result.correct,
                 result.total,
+                responses=responses,
             )
 
         return result

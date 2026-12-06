@@ -39,14 +39,11 @@ class AttemptRepository(ABC):
     def get_attempts_for_student(self, student_id: int) -> List[Dict]:
         """Return attempts belonging to one student."""
 
-        student_id = int(student_id)
-
         return [
             attempt
             for attempt in self.get_all_attempts()
             if str(attempt.get("student_id")) == str(student_id)
         ]
-
 
 class JsonAttemptRepository(AttemptRepository):
     """Reads attempts from the legacy JSON file."""
@@ -188,8 +185,7 @@ class PerformanceAnalyzer:
 
         return {
             topic: (
-                "Revise the fundamentals, practise more questions, "
-                "and attempt another quiz to improve your score."
+                "Revise the fundamentals and attempt another practice quiz."
             )
             for topic in weak_topics
         }
@@ -341,9 +337,10 @@ def predict_next_score(
         attempts
     )
 
-
 def analyze_student_progress(student_id: int) -> Dict:
+    if isinstance(student_id, str) and not student_id.isdigit():
+        repository = JsonAttemptRepository()
+    else:
+        repository = SqliteAttemptRepository()
 
-    return ProgressService(
-        SqliteAttemptRepository()
-    ).analyze_student_progress(student_id)
+    return ProgressService(repository).analyze_student_progress(student_id)
