@@ -134,7 +134,7 @@ async function loadStudentPersonalProfile() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/student/${encodeURIComponent(studentEmail)}`
+            `http://127.0.0.1:5050/api/student/${encodeURIComponent(studentEmail)}`
         );
 
         if (!response.ok) {
@@ -188,7 +188,7 @@ safeListen($("studentProfileForm"), "submit", async event => {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/student/${studentId}`,
+            `http://127.0.0.1:5050/api/student/${studentId}`,
             {
                 method: "PUT",
                 headers: {
@@ -564,7 +564,7 @@ safeListen(loginForm, "submit", async event => {
 // Fetch student details from SQLite through Flask API
 try {
     const response = await fetch(
-        `http://127.0.0.1:5000/api/student/${encodeURIComponent(email)}`
+        `http://127.0.0.1:5050/api/student/${encodeURIComponent(email)}`
     );
 
     if (!response.ok) {
@@ -1859,7 +1859,7 @@ async function loadPlannerTasksFromDatabase() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/study-plans/${studentId}`
+            `http://127.0.0.1:5050/api/study-plans/${studentId}`
         );
 
         if (!response.ok) {
@@ -2049,7 +2049,7 @@ async function handlePlannerSubmit(event) {
 
         try {
             const response = await fetch(
-                `http://127.0.0.1:5000/api/study-plans/${editingPlannerTaskId}`,
+                `http://127.0.0.1:5050/api/study-plans/${editingPlannerTaskId}`,
                 {
                     method: "PUT",
                     headers: {
@@ -2099,7 +2099,7 @@ async function handlePlannerSubmit(event) {
 
         try {
             const response = await fetch(
-                "http://127.0.0.1:5000/api/study-plans",
+                "http://127.0.0.1:5050/api/study-plans",
                 {
                     method: "POST",
                     headers: {
@@ -2206,7 +2206,7 @@ async function deletePlannerTask(taskId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/study-plans/${taskId}`,
+            `http://127.0.0.1:5050/api/study-plans/${taskId}`,
             {
                 method: "DELETE"
             }
@@ -2252,7 +2252,7 @@ async function togglePlannerTask(taskId) {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/study-plans/${taskId}`,
+            `http://127.0.0.1:5050/api/study-plans/${taskId}`,
             {
                 method: "PUT",
                 headers: {
@@ -3005,4 +3005,5 @@ if (saveAvatarBtn) {
 if (localStorage.getItem("selectedAvatar") === "custom") {
     renderCustomAvatarEverywhere();
 }
+
 
