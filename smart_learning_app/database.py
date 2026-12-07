@@ -601,3 +601,216 @@ def check_password_data():
             bool(row["password_hash"])
             and "$" in row["password_hash"],
         )
+
+# --- Study Planner: Streaks, Garden and Daily Quests --------------------------
+
+def get_today_completed_tasks(student_id):
+    """Count tasks completed today (India local date)."""
+    with _connection() as conn:
+        result = conn.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM study_plans
+            WHERE student_id = ?
+            AND status = 'Completed'
+            AND date(completed_at, '+5 hours', '+30 minutes')
+                = date('now', '+5 hours', '+30 minutes')
+            """,
+            (student_id,),
+        ).fetchone()
+
+        return result["total"]
+
+
+def claim_daily_quest_reward(student_id, reward_xp=20):
+    """Award daily quest XP only once per student per day."""
+    with _connection() as conn:
+        cursor = conn.execute(
+            """
+            INSERT OR IGNORE INTO daily_quest_claims
+            (student_id, quest_date, reward_xp)
+            VALUES (?, date('now', '+5 hours 30 minutes'), ?)
+            """,
+            (student_id, reward_xp),
+        )
+
+        if cursor.rowcount == 0:
+            return False
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO study_gardens (student_id)
+            VALUES (?)
+            """,
+            (student_id,),
+        )
+
+        conn.execute(
+            """
+            UPDATE study_gardens
+            SET xp = xp + ?
+            WHERE student_id = ?
+            """,
+            (reward_xp, student_id),
+        )
+
+        return True
+
+
+def initialize_study_garden(student_id):
+    """Initialize a student's study garden."""
+    with _connection() as conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO study_gardens (student_id)
+            VALUES (?)
+            """,
+            (student_id,),
+        )
+
+
+def update_study_garden(student_id, xp, total_tasks_completed):
+    """Update a student's study garden stats."""
+    with _connection() as conn:
+        conn.execute(
+            """
+            UPDATE study_gardens
+            SET xp = ?, total_tasks_completed = ?
+            WHERE student_id = ?
+            """,
+            (xp, total_tasks_completed, student_id),
+        )
+
+
+def get_study_garden(student_id):
+    """Get or create a student's study garden."""
+    with _connection() as conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO study_gardens
+            (student_id, xp, total_tasks_completed)
+            VALUES (?, 0, 0)
+            """,
+            (student_id,),
+        )
+
+        garden = conn.execute(
+            """
+            SELECT * FROM study_gardens
+            WHERE student_id = ?
+            """,
+            (student_id,),
+        ).fetchone()
+
+        return garden
+
+
+def update_study_streak(student_id):
+    """Update a student's daily study streak."""
+    with _connection() as conn:
+        today = conn.execute(
+            "SELECT date('now', '+5 hours', '+30 minutes')"
+        ).fetchone()[0]
+
+        yesterday = conn.execute(
+            "SELECT date('now', '+5 hours', '+30 minutes', '-1 day')"
+        ).fetchone()[0]
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO study_streaks (student_id)
+            VALUES (?)
+            """,
+            (student_id,),
+        )
+
+        streak = conn.execute(
+            """
+            SELECT * FROM study_streaks
+            WHERE student_id = ?
+            """,
+            (student_id,),
+        ).fetchone()
+
+        if streak["last_active_date"] == today:
+            return
+
+        if streak["last_active_date"] == yesterday:
+            new_streak = streak["current_streak"] + 1
+        else:
+            new_streak = 1
+
+        longest_streak = max(new_streak, streak["longest_streak"])
+
+        conn.execute(
+            """
+            UPDATE study_streaks
+            SET current_streak = ?,
+                longest_streak = ?,
+                last_active_date = ?
+            WHERE student_id = ?
+            """,
+            (new_streak, longest_streak, today, student_id),
+        )
+
+
+def complete_study_plan(student_id, plan_id, xp_reward=10):
+    """Complete a study task and award XP only once."""
+    with _connection() as conn:
+        cursor = conn.execute(
+            """
+            UPDATE study_plans
+            SET status = 'Completed',
+                completed_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            AND student_id = ?
+            AND status != 'Completed'
+            """,
+            (plan_id, student_id),
+        )
+
+        if cursor.rowcount == 0:
+            return False
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO study_gardens (student_id)
+            VALUES (?)
+            """,
+            (student_id,),
+        )
+
+        conn.execute(
+            """
+            UPDATE study_gardens
+            SET xp = xp + ?,
+                total_tasks_completed = total_tasks_completed + 1
+            WHERE student_id = ?
+            """,
+            (xp_reward, student_id),
+        )
+
+    update_study_streak(student_id)
+    return True
+
+
+def get_study_streak(student_id):
+    """Get a student's current and longest study streak."""
+    with _connection() as conn:
+        streak = conn.execute(
+            """
+            SELECT current_streak, longest_streak, last_active_date
+            FROM study_streaks
+            WHERE student_id = ?
+            """,
+            (student_id,),
+        ).fetchone()
+
+        if streak is None:
+            return {
+                "current_streak": 0,
+                "longest_streak": 0,
+                "last_active_date": None,
+            }
+
+        return dict(streak)
