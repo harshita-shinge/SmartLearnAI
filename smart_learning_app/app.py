@@ -55,10 +55,9 @@ menu = st.sidebar.radio(
 st.sidebar.markdown("---")
 st.sidebar.caption("Personalized Learning Experience")
 
+
 if st.sidebar.button("🚪 Logout", key="logout_button"):
     st.session_state.logged_in_student = None
     st.rerun()
-
-st.success("LOGIN SUCCESS - DASHBOARD LOADED")
 
 PAGE_REGISTRY[menu](student)

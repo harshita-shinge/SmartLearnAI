@@ -32,6 +32,8 @@ from modules.planner import generate_study_plan
 from textwrap import dedent
 import re
 import hashlib
+
+import html
 # --- Dashboard -----------------------------------------------------------------
 
 def is_topic_relevant(topic: str, notes: str) -> bool:
@@ -55,62 +57,388 @@ def is_topic_relevant(topic: str, notes: str) -> bool:
     return len(matching_words) >= required_matches
 
 def render_dashboard(student):
-    st.title("Student Dashboard")
-    st.subheader(f"Welcome back, {student['name']}!")
-    st.write("Your Personalized Smart Learning Companion")
+    """Student dashboard — layout/presentation only.
 
+    All metrics are real: PerformanceDashboard.get_summary() and
+    database.get_quiz_attempts() are the single sources of truth.
+    """
+
+    def _navigate_to(page):
+        st.session_state["main_navigation"] = page
+
+    # Page-scoped styling (does not touch styles.py)
+    st.markdown(
+        """
+        <style>
+        .lnv-hero {
+            background: linear-gradient(135deg, #1a1147 0%, #241b5e 55%, #31207d 100%);
+            border: 1px solid rgba(180, 156, 255, 0.22);
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 22px;
+        }
+        .lnv-hero h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            color: #ffffff;
+        }
+        .lnv-hero p {
+            margin: 6px 0 0 0;
+            color: #c3c8dc;
+            font-size: 1rem;
+        }
+        .lnv-hero .lnv-greeting {
+            color: #b49cff;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        .lnv-stat-card {
+            background: linear-gradient(160deg, #131a31 0%, #182142 100%);
+            border: 1px solid rgba(180, 156, 255, 0.16);
+            border-radius: 16px;
+            padding: 18px 20px;
+            height: 100%;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .lnv-stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(180, 156, 255, 0.42);
+        }
+        .lnv-stat-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px;
+            margin-bottom: 10px;
+            background: rgba(148, 117, 255, 0.16);
+        }
+        .lnv-stat-value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #b49cff;
+            line-height: 1.15;
+        }
+        .lnv-stat-label {
+            font-size: 0.82rem;
+            color: #8f97b3;
+            margin-top: 4px;
+        }
+        .lnv-stat-sub {
+            font-size: 0.74rem;
+            color: #6d7590;
+            margin-top: 6px;
+        }
+        .lnv-section-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #f4f4ff;
+            margin: 26px 0 4px 0;
+        }
+        .lnv-section-caption {
+            font-size: 0.85rem;
+            color: #8f97b3;
+            margin-bottom: 12px;
+        }
+        .lnv-activity-card {
+            background: #131a31;
+            border: 1px solid rgba(180, 156, 255, 0.14);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .lnv-activity-score {
+            min-width: 62px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-radius: 10px;
+            padding: 8px 6px;
+        }
+        .lnv-score-good { background: rgba(52, 199, 123, 0.14); color: #4ade80; }
+        .lnv-score-mid { background: rgba(245, 180, 66, 0.14); color: #fbbf24; }
+        .lnv-score-bad { background: rgba(248, 91, 91, 0.14); color: #f87171; }
+        .lnv-activity-topic {
+            font-weight: 600;
+            color: #f4f4ff;
+        }
+        .lnv-activity-meta {
+            font-size: 0.78rem;
+            color: #8f97b3;
+        }
+        .lnv-action-card {
+            background: linear-gradient(160deg, #131a31 0%, #1a1f3d 100%);
+            border: 1px solid rgba(180, 156, 255, 0.16);
+            border-radius: 16px;
+            padding: 20px;
+            height: 100%;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .lnv-action-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(148, 117, 255, 0.5);
+        }
+        .lnv-action-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+        .lnv-action-title {
+            font-weight: 700;
+            color: #f4f4ff;
+            font-size: 1rem;
+        }
+        .lnv-action-desc {
+            font-size: 0.82rem;
+            color: #8f97b3;
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+        .lnv-empty {
+            background: #131a31;
+            border: 1px dashed rgba(180, 156, 255, 0.3);
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .lnv-empty .lnv-empty-icon { font-size: 34px; margin-bottom: 8px; }
+        .lnv-empty .lnv-empty-title {
+            font-weight: 700; color: #f4f4ff; font-size: 1.05rem;
+        }
+        .lnv-empty .lnv-empty-desc {
+            font-size: 0.86rem; color: #8f97b3; margin-top: 6px;
+        }
+        @media (max-width: 768px) {
+            .lnv-hero { padding: 20px; }
+            .lnv-hero h1 { font-size: 1.35rem; }
+        }
+
+        .lnv-hero-accent {
+            display: inline-block;
+            width: 40px;
+            height: 4px;
+            background: linear-gradient(90deg, #b49cff, #9475ff);
+            border-radius: 2px;
+            margin-bottom: 12px;
+        }
+        .lnv-hero-subtitle {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .lnv-stat-accent {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            border-radius: 16px 16px 0 0;
+        }
+        .lnv-stat-accent-good { background: linear-gradient(90deg, #4ade80, #22c55e); }
+        .lnv-stat-accent-mid { background: linear-gradient(90deg, #fbbf24, #d97706); }
+        .lnv-stat-accent-bad { background: linear-gradient(90deg, #fb7185, #ef4444); }
+        .lnv-stat-accent-neutral { background: linear-gradient(90deg, #9475ff, #7c3aed); }
+        .lnv-activity-rank {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.85rem;
+            color: #ffffff;
+            background: rgba(148, 117, 255, 0.16);
+            flex-shrink: 0;
+        }
+        .lnv-activity-rank-1 { background: rgba(251, 191, 36, 0.20); color: #fbbf24; }
+        .lnv-activity-rank-2 { background: rgba(148, 117, 255, 0.20); color: #b49cff; }
+        .lnv-activity-rank-3 { background: rgba(74, 222, 128, 0.20); color: #4ade80; }
+        .lnv-activity-rank-other { background: rgba(146, 163, 184, 0.16); color: #94a3b8; }
+        .lnv-radar-card {
+            background: var(--lnv-bg-2);
+            border: 1px solid var(--lnv-border);
+            border-radius: var(--lnv-radius-lg);
+            padding: 20px;
+            box-shadow: var(--lnv-shadow-sm);
+        }
+        .lnv-continue-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .lnv-continue-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, #9475ff, #b49cff);
+            border-radius: 16px 16px 0 0;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # --- Hero welcome banner -----------------------------------------------
+    st.markdown(
+        f"""
+        <div class="lnv-hero">
+            <div class="lnv-hero-accent"></div>
+            <div class="lnv-greeting">🎓 Learnova AI · Student Dashboard</div>
+            <h1>Welcome back, {html.escape(str(student['name']))}! 👋</h1>
+            <p>Your personalized AI learning companion — track progress,
+            master topics, and stay ahead of your goals.</p>
+            <div class="lnv-hero-subtitle">
+                Continue where you left off or explore something new today.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # --- Real data (unchanged sources) --------------------------------------
     dashboard = PerformanceDashboard()
     summary = dashboard.get_summary(student["id"])
     attempts = database.get_quiz_attempts(student["id"])
 
-    # Summary metrics
+    # Summary metrics (same fallback logic as before)
     if "message" in summary:
         overall_average = 0
         strong_topics = 0
         weak_topics = 0
+        strong_topic_names = []
     else:
         overall_average = summary["overall_average"]
         strong_topics = len(summary["strong_topics"])
         weak_topics = len(summary["weak_topics"])
+        strong_topic_names = summary["strong_topics"]
 
-    st.subheader("Your Learning Overview")
+    # --- Learning overview stat cards ---------------------------------------
+    st.markdown('<div class="lnv-section-title">Your Learning Overview</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lnv-section-caption">Real-time summary of your quiz performance</div>', unsafe_allow_html=True)
 
-    col1, col2, col3, col4 = st.columns(4)
+    def _score_tone(percentage):
+        if percentage >= 75:
+            return "lnv-score-good"
+        if percentage >= 50:
+            return "lnv-score-mid"
+        return "lnv-score-bad"
 
-    col1.metric("Overall Average", f"{overall_average}%")
-    col2.metric("Quizzes Completed", len(attempts))
-    col3.metric("Strong Topics", strong_topics)
-    col4.metric("Topics to Improve", weak_topics)
+    def _stat_accent(percentage):
+        if percentage >= 75:
+            return "lnv-stat-accent-good"
+        if percentage >= 50:
+            return "lnv-stat-accent-mid"
+        if percentage > 0:
+            return "lnv-stat-accent-bad"
+        return "lnv-stat-accent-neutral"
 
-    st.divider()
+    stat_cards = [
+        {
+            "icon": "🎯",
+            "value": f"{overall_average}%",
+            "label": "Overall Average",
+            "sub": (
+                "Keep going!"
+                if overall_average >= 75
+                else ("Getting there — keep practising" if overall_average > 0 else "No attempts yet")
+            ),
+            "accent": _stat_accent(overall_average),
+        },
+        {
+            "icon": "📝",
+            "value": str(len(attempts)),
+            "label": "Quizzes Completed",
+            "sub": "Across all topics" if attempts else "Start with your first quiz",
+            "accent": "lnv-stat-accent-neutral",
+        },
+        {
+            "icon": "⭐",
+            "value": str(strong_topics),
+            "label": "Strong Topics",
+            "sub": (
+                ", ".join(
+                    html.escape(str(topic))
+                    for topic in strong_topic_names[:3]
+                )
+                if strong_topic_names
+                else "Build your first strong topic"
+            ),
+            "accent": "lnv-stat-accent-good" if strong_topics else "lnv-stat-accent-neutral",
+        },
+        {
+            "icon": "📈",
+            "value": str(weak_topics),
+            "label": "Topics to Improve",
+            "sub": (
+                "Revise these next"
+                if weak_topics
+                else "Nothing needs revision right now"
+            ),
+            "accent": "lnv-stat-accent-bad" if weak_topics else "lnv-stat-accent-neutral",
+        },
+    ]
 
-    # Recent quiz activity
-    st.subheader("Recent Quiz Activity")
+    stat_cols = st.columns(4)
+    for col, card in zip(stat_cols, stat_cards):
+        with col.container():
+            st.markdown(
+                f"""
+                <div class="lnv-stat-card" style="position: relative;">
+                    <div class="lnv-stat-accent {card['accent']}"></div>
+                    <div class="lnv-stat-icon">{card['icon']}</div>
+                    <div class="lnv-stat-value">{card['value']}</div>
+                    <div class="lnv-stat-label">{card['label']}</div>
+                    <div class="lnv-stat-sub">{card['sub']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # --- Recent quiz activity -----------------------------------------------
+    st.markdown('<div class="lnv-section-title">⏱️ Recent Quiz Activity</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lnv-section-caption">Your five most recent attempts</div>', unsafe_allow_html=True)
 
     if not attempts:
-        st.info(
-            "You haven't attempted any quizzes yet. "
-            "Generate your first quiz to start tracking your progress!"
+        st.markdown(
+            """
+            <div class="lnv-empty">
+                <div class="lnv-empty-icon">🧭</div>
+                <div class="lnv-empty-title">No quiz activity yet</div>
+                <div class="lnv-empty-desc">Generate your first quiz from the
+                Quiz Generator page to start tracking your progress here.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
     else:
-        recent_activity = [
-            {
-                "Date": attempt["attempted_at"],
-                "Topic": attempt["topic"],
-                "Score": f"{attempt['score']}/{attempt['total_questions']}",
-                "Percentage": f"{attempt['percentage']}%",
-            }
-            for attempt in attempts[:5]
-        ]
+        for index, attempt in enumerate(attempts[:5]):
+            tone = _score_tone(float(attempt["percentage"]))
+            rank_class = (
+                "lnv-activity-rank-1" if index == 0
+                else "lnv-activity-rank-2" if index == 1
+                else "lnv-activity-rank-3" if index == 2
+                else "lnv-activity-rank-other"
+            )
+            rank_label = str(index + 1)
+            st.markdown(
+                f"""
+                <div class="lnv-activity-card">
+                    <div class="lnv-activity-rank {rank_class}">{rank_label}</div>
+                    <div class="lnv-activity-score {tone}">
+                        {float(attempt['percentage']):.0f}%
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="lnv-activity-topic">{html.escape(str(attempt['topic']))}</div>
+                        <div class="lnv-activity-meta">
+                            {html.escape(str(attempt['attempted_at']))} &nbsp;·&nbsp;
+                            Score {attempt['score']:.0f}/{attempt['total_questions']}
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-        st.dataframe(
-            recent_activity,
-            hide_index=True,
-            width="stretch",
-        )
-
-        # Score progression
-        st.subheader("Your Score Progression")
+        # --- Score progression (dark-themed Plotly) --------------------------
+        st.markdown('<div class="lnv-section-title">📈 Your Score Progression</div>', unsafe_allow_html=True)
+        st.markdown('<div class="lnv-section-caption">Percentage scored on every attempt, in chronological order</div>', unsafe_allow_html=True)
 
         chronological_attempts = list(reversed(attempts))
 
@@ -137,22 +465,228 @@ def render_dashboard(student):
             },
         )
 
+        figure.update_traces(
+            line=dict(width=3, shape="spline"),
+            marker=dict(size=9, color="#b49cff", line=dict(width=2, color="#704cf5")),
+            hovertemplate="Attempt %{x}<br>%{y:.1f}%<br>Topic: %{customdata[0]}<extra></extra>",
+        )
+
         figure.update_layout(
-            plot_bgcolor="#11182c",
+            plot_bgcolor="rgba(0,0,0,0)",
             paper_bgcolor="#11182c",
-            font_color="#f4f4ff",
-            yaxis=dict(gridcolor="#29314a"),
-            xaxis=dict(gridcolor="#29314a"),
+            font_color="#c3c8dc",
+            height=340,
+            margin=dict(l=30, r=30, t=30, b=30),
+            yaxis=dict(
+                gridcolor="rgba(180,156,255,0.12)",
+                zerolinecolor="rgba(180,156,255,0.25)",
+            ),
+            xaxis=dict(
+                gridcolor="rgba(180,156,255,0.08)",
+                tickmode="linear",
+                tick0=1,
+                dtick=max(1, len(chart_data) // 10),
+            ),
+            hoverlabel=dict(
+                bgcolor="#1a1f3d",
+                bordercolor="#9475ff",
+                font_color="#f4f4ff",
+            ),
         )
 
         st.plotly_chart(figure, width="stretch")
 
-    st.divider()
-    st.subheader("Continue Learning")
-    st.write(
-        "Use the sidebar to generate quizzes, "
-        "explore learning materials and review your performance."
-    )
+        # --- Topic performance radar chart (only with sufficient data) -------
+        topic_df = dashboard.get_topic_dataframe(student["id"])
+        if not topic_df.empty and len(topic_df) >= 3:
+            st.markdown('<div class="lnv-section-title">🎯 Topic Performance Radar</div>', unsafe_allow_html=True)
+            st.markdown('<div class="lnv-section-caption">Your average score across topics</div>', unsafe_allow_html=True)
+
+            radar_df = topic_df.copy()
+            radar_df = radar_df.sort_values("average_score", ascending=False)
+
+            figure_radar = px.line_polar(
+                radar_df,
+                r="average_score",
+                theta="topic",
+                color="performance",
+                color_discrete_map={
+                    "Strong": "#4ade80",
+                    "Needs Revision": "#fbbf24",
+                    "Weak": "#fb7185",
+                },
+                line_close=True,
+                range_r=[0, 100],
+                labels={
+                    "average_score": "Avg Score (%)",
+                    "topic": "Topic",
+                    "performance": "Level",
+                },
+            )
+
+            figure_radar.update_traces(
+                fill="toself",
+                line=dict(width=2),
+                marker=dict(size=6, symbol="diamond"),
+            )
+
+            figure_radar.update_layout(
+                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="#11182c",
+                font_color="#c3c8dc",
+                height=400,
+                margin=dict(l=40, r=40, t=40, b=40),
+                polar=dict(
+                    bgcolor="rgba(0,0,0,0)",
+                    radialaxis=dict(
+                        visible=True,
+                        range=[0, 100],
+                        gridcolor="rgba(180,156,255,0.12)",
+                        tickfont=dict(color="#94a3b8"),
+                    ),
+                    angularaxis=dict(
+                        gridcolor="rgba(180,156,255,0.12)",
+                        tickfont=dict(color="#c3c8dc", size=11),
+                    ),
+                ),
+                legend=dict(
+                    bgcolor="rgba(0,0,0,0)",
+                    font_color="#c3c8dc",
+                    orientation="h",
+                    yanchor="bottom",
+                    y=-0.2,
+                    xanchor="center",
+                    x=0.5,
+                ),
+                hoverlabel=dict(
+                    bgcolor="#1a1f3d",
+                    bordercolor="#9475ff",
+                    font_color="#f4f4ff",
+                ),
+            )
+
+            st.plotly_chart(figure_radar, width="stretch")
+
+    # --- Quick actions -------------------------------------------------------
+    st.markdown('<div class="lnv-section-title">🚀 Quick Actions</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lnv-section-caption">Jump straight back into learning</div>', unsafe_allow_html=True)
+
+    quick_actions = [
+        {
+            "icon": "📝",
+            "title": "Quiz Generator",
+            "desc": "Create AI-generated MCQs on any topic, or from your uploaded PDF notes.",
+            "page": "Quiz Generator",
+        },
+        {
+            "icon": "🤖",
+            "title": "AI Tutor",
+            "desc": "Ask questions in English, Hindi or Marathi, and chat with your notes via RAG.",
+            "page": "AI Tutor",
+        },
+        {
+            "icon": "📚",
+            "title": "Study Materials",
+            "desc": "Upload PDF notes once — they become available for quizzes and the AI Tutor.",
+            "page": "Study Materials",
+        },
+        {
+            "icon": "📊",
+            "title": "Performance Analytics",
+            "desc": "Review topic-wise strengths, weak areas and ML-based score predictions.",
+            "page": "Performance Analytics",
+        },
+    ]
+
+    action_cols = st.columns(4)
+    for col, action in zip(action_cols, quick_actions):
+        with col.container():
+            st.markdown(
+                f"""
+                <div class="lnv-action-card lnv-continue-card">
+                    <div class="lnv-action-icon" style="background: rgba(148, 117, 255, 0.16); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">{action['icon']}</div>
+                    <div class="lnv-action-title">{action['title']}</div>
+                    <div class="lnv-action-desc">{action['desc']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            # Navigation button sits inside the same column so the whole
+            # card area is clickable via the existing sidebar router.
+            col.button(
+                f"Open {action['page']}",
+                key=f"dash_open_{action['page'].replace(' ', '_')}",
+                on_click=_navigate_to,
+                args=(action["page"],),
+            )
+
+    # --- Continue Learning ----------------------------------------------------
+    st.markdown('<div class="lnv-section-title">💡 Continue Learning</div>', unsafe_allow_html=True)
+    st.markdown('<div class="lnv-section-caption">Recommended next steps based on your activity</div>', unsafe_allow_html=True)
+
+    if attempts:
+        latest_topic = html.escape(str(attempts[0]["topic"]))
+        continue_actions = [
+            {
+                "icon": "🔄",
+                "title": f"Practise {latest_topic} again",
+                "desc": "Re-attempt a quiz on your most recent topic to reinforce what you learned.",
+                "page": "Quiz Generator",
+            },
+            {
+                "icon": "🧠",
+                "title": "Ask the AI Tutor",
+                "desc": "Clear up any doubts about your recent topics with a conversational explanation.",
+                "page": "AI Tutor",
+            },
+            {
+                "icon": "🗓️",
+                "title": "Plan your next session",
+                "desc": "Add a study task and get priority recommendations for weak subjects.",
+                "page": "Study Planner",
+            },
+        ]
+    else:
+        continue_actions = [
+            {
+                "icon": "📝",
+                "title": "Take your first quiz",
+                "desc": "Pick any topic and generate a 5-question quiz to get your baseline score.",
+                "page": "Quiz Generator",
+            },
+            {
+                "icon": "📚",
+                "title": "Upload your study notes",
+                "desc": "Upload a PDF so quizzes and the AI Tutor can work directly from your material.",
+                "page": "Study Materials",
+            },
+            {
+                "icon": "🤖",
+                "title": "Meet your AI Tutor",
+                "desc": "Try asking a question — no notes needed for general study help.",
+                "page": "AI Tutor",
+            },
+        ]
+
+    continue_cols = st.columns(3)
+    for col, item in zip(continue_cols, continue_actions):
+        with col.container():
+            st.markdown(
+                f"""
+                <div class="lnv-action-card lnv-continue-card">
+                    <div class="lnv-action-icon" style="background: rgba(148, 117, 255, 0.16); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">{item['icon']}</div>
+                    <div class="lnv-action-title">{item['title']}</div>
+                    <div class="lnv-action-desc">{item['desc']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            col.button(
+                f"Go to {item['page']}",
+                key=f"dash_go_{item['page'].replace(' ', '_')}",
+                on_click=_navigate_to,
+                args=(item["page"],),
+            )
 
 # --- My Profile -----------------------------------------------------------------
 
@@ -329,14 +863,113 @@ def render_ai_tutor(student):
     </style>
     """,
     unsafe_allow_html=True,
-)
+    )
 
-    for message in st.session_state[history_key]:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    # --- Chat UI styling (message bubbles, suggestion chips) ---
+    st.markdown(
+        """
+        <style>
+        .lnv-chat-bubble-user {
+            background: linear-gradient(135deg, #9b83f5, #8065e9);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 16px 16px 4px 16px;
+            margin: 8px 0 8px auto;
+            max-width: 80%;
+            box-shadow: var(--lnv-shadow-glow);
+        }
+        .lnv-chat-bubble-ai {
+            background: var(--lnv-bg-2);
+            border: 1px solid var(--lnv-border);
+            color: var(--lnv-text-body);
+            padding: 10px 16px;
+            border-radius: 16px 16px 16px 4px;
+            margin: 8px auto 8px 0;
+            max-width: 80%;
+        }
+        .lnv-suggestion-chip {
+            background: var(--lnv-bg-2);
+            border: 1px solid var(--lnv-border);
+            color: var(--lnv-text-body);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin: 4px;
+            display: inline-block;
+        }
+        .lnv-suggestion-chip:hover {
+            background: var(--lnv-accent);
+            color: #ffffff;
+            border-color: var(--lnv-accent);
+            transform: translateY(-1px);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    # Accept a new question
+    # --- Clear chat control (student-isolated) ---
+    clear_key = prefix + "clear_confirm"
+    if clear_key not in st.session_state:
+        st.session_state[clear_key] = False
+
+    col_clear, col_spacer = st.columns([1, 5])
+    if col_clear.button("🗑️ Clear Chat", key=f"clear_chat_{student_id}"):
+        st.session_state[clear_key] = True
+
+    if st.session_state[clear_key]:
+        st.warning("Clear this conversation? This cannot be undone.")
+        col_yes, col_no, _ = st.columns([1, 1, 5])
+        if col_yes.button("Yes, clear", key=f"clear_yes_{student_id}"):
+            st.session_state[history_key] = []
+            st.session_state[clear_key] = False
+            st.rerun()
+        if col_no.button("Cancel", key=f"clear_no_{student_id}"):
+            st.session_state[clear_key] = False
+            st.rerun()
+
+    # --- Display previous conversation with styled bubbles ---
+    st.subheader("💬 Chat with Learnova AI")
+
+    if not st.session_state[history_key]:
+        # Suggestion chips shown before the first message
+        st.caption("Try asking:")
+        suggestions = [
+            "Explain a concept simply.",
+            "Summarize my study topic.",
+            "Give me an example.",
+            "Help me prepare for exams.",
+        ]
+        chip_cols = st.columns(len(suggestions))
+        for col, suggestion in zip(chip_cols, suggestions):
+            if col.button(suggestion, key=f"chip_{student_id}_{suggestions.index(suggestion)}"):
+                st.session_state[prefix + "pending_question"] = suggestion
+                st.rerun()
+    else:
+        for message in st.session_state[history_key]:
+            is_user = message["role"] == "user"
+            avatar = "👤" if is_user else "🤖"
+            avatar_class = "lnv-chat-avatar-user" if is_user else "lnv-chat-avatar-ai"
+            bubble_class = "lnv-chat-bubble-user" if is_user else "lnv-chat-bubble-ai"
+            st.markdown(
+                f"""
+                <div class="lnv-chat-message">
+                    <div class="lnv-chat-avatar {avatar_class}">{avatar}</div>
+                    <div class="{bubble_class}">{message['content']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # --- Accept a new question (chat input or suggestion chip) ---
     question = st.chat_input("Ask me anything...")
+
+    pending_question = st.session_state.get(prefix + "pending_question")
+    if pending_question:
+        st.session_state.pop(prefix + "pending_question", None)
+        question = pending_question
 
     if question:
         try:
@@ -454,8 +1087,6 @@ def render_study_planner(student):
     else:
         st.info("Complete a study task today to start your first streak! 🌸")
     st.write("DEBUG STUDENT ID:", student_id)
-
-   
     # 🌸 DREAMY KAWAII STUDY GARDEN
     garden = database.get_study_garden(student_id)
 
@@ -488,7 +1119,6 @@ def render_study_planner(student):
         base_xp = xp
 
     progress = min((xp - base_xp) / (next_level - base_xp), 1.0) if next_level > base_xp else 1.0
-    
     components.html(f"""
     <!DOCTYPE html>
     <html>
@@ -663,10 +1293,7 @@ def render_study_planner(student):
         """
 
     st.markdown(reward_html, unsafe_allow_html=True)
-
-    
     # 🐰 DAILY ROTATING GARDEN QUEST
-
     st.markdown("### 🎯 Today's Little Mission")
 
     daily_quests = [
@@ -1086,12 +1713,13 @@ def render_analytics(student):
     summary = dashboard.get_summary(student["id"])
     topic_data = dashboard.get_topic_dataframe(student["id"])
 
-    # Performance summary
-    col1, col2, col3 = st.columns(3)
+    # Performance summary (four metric cards)
+    col1, col2, col3, col4 = st.columns(4)
 
     col1.metric("Topics Attempted", summary["topics_attempted"])
     col2.metric("Overall Average", f"{summary['overall_average']}%")
     col3.metric("Strong Topics", len(summary["strong_topics"]))
+    col4.metric("Topics to Improve", len(summary["weak_topics"]))
 
     st.divider()
 
@@ -1124,6 +1752,75 @@ def render_analytics(student):
 
     st.divider()
 
+    # Score progression line chart
+    st.subheader("📈 Score Progression")
+
+    attempts = database.get_quiz_attempts(student["id"])
+
+    if attempts:
+        chronological = list(reversed(attempts))
+        chart_data = [
+            {
+                "Attempt": index + 1,
+                "Topic": attempt["topic"],
+                "Score": float(attempt["percentage"]),
+            }
+            for index, attempt in enumerate(chronological)
+        ]
+
+        figure = px.line(
+            chart_data,
+            x="Attempt",
+            y="Score",
+            markers=True,
+            color_discrete_sequence=["#9475ff"],
+            hover_data=["Topic"],
+            range_y=[0, 100],
+            labels={
+                "Score": "Score (%)",
+                "Attempt": "Quiz Attempt",
+            },
+        )
+
+        figure.update_traces(
+            line=dict(width=3, shape="spline"),
+            marker=dict(
+                size=9,
+                color="#b49cff",
+                line=dict(width=2, color="#704cf5"),
+            ),
+            hovertemplate="Attempt %{x}<br>%{y:.1f}%<br>Topic: %{customdata[0]}<extra></extra>",
+        )
+
+        figure.update_layout(
+            plot_bgcolor="rgba(0,0,0,0)",
+            paper_bgcolor="#11182c",
+            font_color="#c3c8dc",
+            height=340,
+            margin=dict(l=30, r=30, t=30, b=30),
+            yaxis=dict(
+                gridcolor="rgba(180,156,255,0.12)",
+                zerolinecolor="rgba(180,156,255,0.25)",
+            ),
+            xaxis=dict(
+                gridcolor="rgba(180,156,255,0.08)",
+                tickmode="linear",
+                tick0=1,
+                dtick=max(1, len(chart_data) // 10),
+            ),
+            hoverlabel=dict(
+                bgcolor="#1a1f3d",
+                bordercolor="#9475ff",
+                font_color="#f4f4ff",
+            ),
+        )
+
+        st.plotly_chart(figure, use_container_width=True)
+    else:
+        st.info("No quiz attempts yet. Complete a quiz to see your score progression.")
+
+    st.divider()
+
     # Topic-wise performance chart
     st.subheader("📊 Topic-wise Performance")
 
@@ -1138,32 +1835,155 @@ def render_analytics(student):
             labels={
                 "topic": "Topic",
                 "average_score": "Average Score (%)",
-                "performance": "Performance Level"
+                "performance": "Performance Level",
             },
+            color_discrete_map={
+                "Strong": "#4ade80",
+                "Needs Revision": "#fbbf24",
+                "Weak": "#fb7185",
+            },
+        )
+
+        figure.update_traces(
+            texttemplate="%{text:.1f}%",
+            textposition="outside",
+        )
+
+        figure.update_layout(
+            plot_bgcolor="rgba(0,0,0,0)",
+            paper_bgcolor="#11182c",
+            font_color="#c3c8dc",
+            height=400,
+            margin=dict(l=30, r=30, t=30, b=30),
+            yaxis=dict(
+                gridcolor="rgba(180,156,255,0.12)",
+                zerolinecolor="rgba(180,156,255,0.25)",
+                range=[0, 100],
+            ),
+            xaxis=dict(
+                gridcolor="rgba(180,156,255,0.08)",
+            ),
+            hoverlabel=dict(
+                bgcolor="#1a1f3d",
+                bordercolor="#9475ff",
+                font_color="#f4f4ff",
+            ),
+            legend=dict(
+                bgcolor="rgba(0,0,0,0)",
+                font_color="#c3c8dc",
+            ),
         )
 
         st.plotly_chart(figure, use_container_width=True)
 
         st.subheader("📋 Topic Performance Details")
         st.dataframe(topic_data, use_container_width=True)
+    else:
+        st.info("No topic performance data available.")
 
-    # Weak topics
+    st.divider()
+
+    # Performance distribution donut chart
+    st.subheader("🥊 Performance Distribution")
+
+    performance = results["performance"]
+    distribution = {"Strong": 0, "Needs Revision": 0, "Weak": 0}
+
+    for topic, details in performance.items():
+        level = details["performance"]
+        if level in distribution:
+            distribution[level] += 1
+
+    total_topics = sum(distribution.values())
+
+    if total_topics > 0:
+        levels = [level for level, count in distribution.items() if count > 0]
+        counts = [count for level, count in distribution.items() if count > 0]
+
+        figure = px.pie(
+            [{"Level": level, "Count": count} for level, count in zip(levels, counts)],
+            names="Level",
+            values="Count",
+            color="Level",
+            color_discrete_map={
+                "Strong": "#4ade80",
+                "Needs Revision": "#fbbf24",
+                "Weak": "#fb7185",
+            },
+            hole=0.4,
+        )
+
+        figure.update_traces(
+            textposition="inside",
+            textinfo="percent+label",
+            hoverinfo="label+value",
+            marker=dict(line=dict(color="#0b1020", width=2)),
+        )
+
+        figure.update_layout(
+            plot_bgcolor="rgba(0,0,0,0)",
+            paper_bgcolor="#11182c",
+            font_color="#c3c8dc",
+            height=400,
+            margin=dict(l=30, r=30, t=30, b=30),
+            legend=dict(
+                bgcolor="rgba(0,0,0,0)",
+                font_color="#c3c8dc",
+            ),
+            hoverlabel=dict(
+                bgcolor="#1a1f3d",
+                bordercolor="#9475ff",
+                font_color="#f4f4ff",
+            ),
+        )
+
+        st.plotly_chart(figure, use_container_width=True)
+    else:
+        st.info("No topic performance data available.")
+
+    st.divider()
+
+    # Topics needing improvement (visual cards)
     st.subheader("⚠️ Topics Needing Improvement")
 
     if summary["weak_topics"]:
-        for topic in summary["weak_topics"]:
-            st.warning(
-                f"{topic}: "
-                f"{summary['recommendations'][topic]}"
-            )
+        improvement_cols = st.columns(min(len(summary["weak_topics"]), 4))
+        for index, topic in enumerate(summary["weak_topics"]):
+            with improvement_cols[index % len(improvement_cols)]:
+                st.markdown(
+                    f"""
+                    <div class="lnv-stat-card">
+                        <div class="lnv-stat-icon">⚠️</div>
+                        <div class="lnv-stat-value">{html.escape(str(topic))}</div>
+                        <div class="lnv-stat-label">Needs Improvement</div>
+                        <div class="lnv-stat-sub">{html.escape(str(summary['recommendations'].get(topic, 'Revise the fundamentals and attempt another practice quiz.')))}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
     else:
         st.success("No weak topics identified!")
 
-    # Strong topics
+    st.divider()
+
+    # Strong topics (visual cards)
     st.subheader("⭐ Strong Topics")
 
     if summary["strong_topics"]:
-        st.write(", ".join(summary["strong_topics"]))
+        strong_cols = st.columns(min(len(summary["strong_topics"]), 4))
+        for index, topic in enumerate(summary["strong_topics"]):
+            with strong_cols[index % len(strong_cols)]:
+                st.markdown(
+                    f"""
+                    <div class="lnv-stat-card">
+                        <div class="lnv-stat-icon">⭐</div>
+                        <div class="lnv-stat-value">{html.escape(str(topic))}</div>
+                        <div class="lnv-stat-label">Strong</div>
+                        <div class="lnv-stat-sub">Great work — keep practising!</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
     else:
         st.info("Keep practising to build strong topics!")
 # --- Registry (Open/Closed: add a page here, nowhere else) ------------------------------

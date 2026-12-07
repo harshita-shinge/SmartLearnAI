@@ -629,7 +629,7 @@ def claim_daily_quest_reward(student_id, reward_xp=20):
             """
             INSERT OR IGNORE INTO daily_quest_claims
             (student_id, quest_date, reward_xp)
-            VALUES (?, date('now', '+5 hours 30 minutes'), ?)
+            VALUES (?, date('now', '+5 hours', '+30 minutes'), ?)
             """,
             (student_id, reward_xp),
         )
