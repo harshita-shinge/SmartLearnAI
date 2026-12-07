@@ -14,11 +14,11 @@ from typing import Dict, List
 from smart_learning_app import database
 
 
-# --- Priority policy ----------------------------------------------------------
+# --- Priority policy ---------------------------------------------------------
 
 @dataclass(frozen=True)
 class PriorityRule:
-    """One score threshold mapped to its priority, minutes, and activity."""
+    """One score threshold mapped to priority, minutes, and activity."""
 
     min_score: int
     priority: str
@@ -36,6 +36,7 @@ class PriorityRule:
 
 
 class PriorityStrategy(ABC):
+    """Abstract strategy for determining study priority."""
 
     @abstractmethod
     def get_rule(self, score: float) -> PriorityRule:
@@ -43,12 +44,25 @@ class PriorityStrategy(ABC):
 
 
 class DefaultPriorityStrategy(PriorityStrategy):
+    """Default score-based study priority strategy."""
 
     RULES: List[PriorityRule] = [
-        PriorityRule(40, "Very High", 60, "Revise concepts and solve practice questions"),
-        PriorityRule(60, "High", 45, "Revise concepts and solve practice questions"),
-        PriorityRule(80, "Medium", 30, "Practice questions and revise key points"),
-        PriorityRule(101, "Low", 15, "Practice questions and revise key points"),
+        PriorityRule(
+            40, "Very High", 60,
+            "Revise concepts and solve practice questions"
+        ),
+        PriorityRule(
+            60, "High", 45,
+            "Revise concepts and solve practice questions"
+        ),
+        PriorityRule(
+            80, "Medium", 30,
+            "Practice questions and revise key points"
+        ),
+        PriorityRule(
+            101, "Low", 15,
+            "Practice questions and revise key points"
+        ),
     ]
 
     def get_rule(self, score: float) -> PriorityRule:
@@ -58,15 +72,22 @@ class DefaultPriorityStrategy(PriorityStrategy):
 # --- Planner ------------------------------------------------------------------
 
 class StudyPlanner:
+    """Generate study plans using a priority strategy."""
 
-    def __init__(self, strategy: PriorityStrategy | None = None) -> None:
+    def __init__(
+        self, strategy: PriorityStrategy | None = None
+    ) -> None:
         self._strategy = strategy or DefaultPriorityStrategy()
 
-    def generate_study_plan(self, subjects: List[Dict]) -> List[Dict]:
+    def generate_study_plan(
+        self, subjects: List[Dict]
+    ) -> List[Dict]:
+
         study_plan = [
             self._build_entry(subject)
             for subject in subjects
         ]
+
         study_plan.sort(key=lambda item: item["score"])
         return study_plan
 
@@ -103,7 +124,11 @@ def generate_study_plan(subjects: List[Dict]) -> List[Dict]:
 
 # --- Database integration -----------------------------------------------------
 
-def generate_and_save_study_plan(subjects, student_id, study_date):
+def generate_and_save_study_plan(
+    subjects, student_id, study_date
+):
+    """Generate a study plan and save its tasks to the database."""
+
     study_plan = generate_study_plan(subjects)
 
     for task in study_plan:
@@ -111,7 +136,7 @@ def generate_and_save_study_plan(subjects, student_id, study_date):
             student_id,
             task["subject"],
             task["activity"],
-            study_date
+            study_date,
         )
 
     return study_plan

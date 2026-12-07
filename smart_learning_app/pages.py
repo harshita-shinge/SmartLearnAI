@@ -12,7 +12,7 @@ from __future__ import annotations
 from modules.performance import PerformanceDashboard
 
 import streamlit as st
-
+import streamlit.components.v1 as components
 import plotly.express as px
 
 from modules.quiz import evaluate_and_save_quiz
@@ -29,10 +29,11 @@ from modules.rag_chatbot_service import (
 from smart_learning_app import database
 from datetime import date
 from modules.planner import generate_study_plan
+from textwrap import dedent
 import re
 import hashlib
-import html
 
+import html
 # --- Dashboard -----------------------------------------------------------------
 
 def is_topic_relevant(topic: str, notes: str) -> bool:
@@ -1062,6 +1063,314 @@ def render_study_planner(student):
     st.write("Plan your study sessions and improve your weak subjects.")
 
     student_id = student["id"]
+        # 🔥 STUDY STREAK
+    streak = database.get_study_streak(student_id)
+
+    st.markdown("### 🔥 Your Study Streak")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Current Streak",
+            f"{streak['current_streak']} days 🔥"
+        )
+
+    with col2:
+        st.metric(
+            "Longest Streak",
+            f"{streak['longest_streak']} days 🏆"
+        )
+
+    if streak["current_streak"] > 0:
+        st.success("You're growing your learning habit! Keep it going! 🌱")
+    else:
+        st.info("Complete a study task today to start your first streak! 🌸")
+    st.write("DEBUG STUDENT ID:", student_id)
+    # 🌸 DREAMY KAWAII STUDY GARDEN
+    garden = database.get_study_garden(student_id)
+
+    if garden is None:
+        st.error("Garden data is missing. Please check the database.")
+        st.stop()
+
+    xp = garden["xp"]
+    completed = garden["total_tasks_completed"]
+
+    if xp < 50:
+        plant = "🌰"
+        stage = "Tiny Seed"
+        next_level = 50
+        base_xp = 0
+    elif xp < 100:
+        plant = "🌱"
+        stage = "Little Sprout"
+        next_level = 100
+        base_xp = 50
+    elif xp < 200:
+        plant = "🌿"
+        stage = "Growing Plant"
+        next_level = 200
+        base_xp = 100
+    else:
+        plant = "🌸"
+        stage = "Blooming Garden"
+        next_level = xp + 100
+        base_xp = xp
+
+    progress = min((xp - base_xp) / (next_level - base_xp), 1.0) if next_level > base_xp else 1.0
+    components.html(f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+        body {{
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: transparent;
+        }}
+
+        .garden-card {{
+            background: linear-gradient(135deg, #fff0f6, #f0eaff, #e8f8f0);
+            border: 2px solid #f5d8eb;
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(190,140,190,0.15);
+        }}
+
+        .garden-title {{
+            color: #805078;
+            font-size: 27px;
+            font-weight: 800;
+        }}
+
+        .garden-subtitle {{
+            color: #a27a9b;
+            font-size: 14px;
+        }}
+
+        .garden-plant {{
+            font-size: 85px;
+            display: inline-block;
+            margin: 15px;
+            animation: sway 3s ease-in-out infinite;
+        }}
+
+        .garden-mascot {{
+            font-size: 48px;
+            animation: float 2s ease-in-out infinite;
+        }}
+
+        .garden-message {{
+            color: #885c86;
+            font-weight: bold;
+            margin: 12px;
+        }}
+
+        .garden-stats {{
+            background: rgba(255,255,255,0.75);
+            border-radius: 15px;
+            padding: 14px;
+            color: #805078;
+            font-weight: bold;
+            margin-top: 15px;
+        }}
+
+        .progress {{
+            background: #ead9ed;
+            height: 14px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }}
+
+        .progress-fill {{
+            height: 100%;
+            width: {progress * 100}%;
+            background: linear-gradient(90deg, #f5a5c8, #b99bea);
+            border-radius: 20px;
+        }}
+
+        .sparkle {{
+            display: inline-block;
+            animation: twinkle 1.5s infinite;
+            font-size: 23px;
+        }}
+
+        @keyframes sway {{
+            0%, 100% {{ transform: rotate(-5deg); }}
+            50% {{ transform: rotate(5deg) translateY(-8px); }}
+        }}
+
+        @keyframes float {{
+            0%, 100% {{ transform: translateY(0); }}
+            50% {{ transform: translateY(-10px); }}
+        }}
+
+        @keyframes twinkle {{
+            0%, 100% {{ opacity: 0.4; }}
+            50% {{ opacity: 1; }}
+        }}
+    </style>
+    </head>
+
+    <body>
+        <div class="garden-card">
+            <div class="sparkle">✨ 🌷 ✨</div>
+
+            <div class="garden-title">
+                My Little Study Garden
+            </div>
+
+            <p class="garden-subtitle">
+                Every little study session makes something beautiful grow!
+            </p>
+
+            <div class="garden-plant">{plant}</div>
+            <div style="font-size:35px; margin:10px;">
+    {"🌻" if xp >= 50 else ""}
+    {"🦋" if xp >= 100 else ""}
+    {"🏡" if xp >= 150 else ""}
+    {"🌈" if xp >= 200 else ""}
+</div>
+
+            <div class="garden-title">{stage}</div>
+
+            <div class="garden-mascot">🐰</div>
+
+            <div class="garden-message">
+                Your little garden believes in you! 💗
+            </div>
+
+            <div class="garden-stats">
+                🌟 {xp} Garden XP &nbsp; | &nbsp;
+                🌼 {completed} Tasks Completed
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill"></div>
+            </div>
+
+            <p style="color:#885c86; font-size:13px;">
+                🌱 Next garden milestone: {next_level} XP
+            </p>
+        </div>
+    </body>
+    </html>
+    """, height=440, scrolling=False)
+
+
+    # 🌷 GARDEN DECORATION REWARDS
+    decorations = [
+        ("🌻", "Sunflower", 50),
+        ("🦋", "Butterflies", 100),
+        ("🏡", "Tiny Cottage", 150),
+        ("🌈", "Rainbow", 200),
+    ]
+
+    st.markdown("### 🎁 Your Garden Rewards")
+    st.caption("Complete study tasks to earn XP and unlock decorations!")
+
+    reward_html = ""
+
+    for emoji, name, required_xp in decorations:
+        if xp >= required_xp:
+            status = "✨ Unlocked!"
+            style = "background:#fff0f6; border:2px solid #f3b5d0;"
+        else:
+            status = f"🔒 {required_xp - xp} XP more needed"
+            style = "background:#f5f0f7; border:2px dashed #d8c5df;"
+
+        reward_html += f"""
+        <div style="display:inline-block; width:135px; padding:15px;
+                    margin:6px; border-radius:18px; text-align:center;
+                    {style}">
+            <div style="font-size:35px;">{emoji}</div>
+            <b>{name}</b>
+            <div style="font-size:12px; margin-top:6px;">{status}</div>
+        </div>
+        """
+
+    st.markdown(reward_html, unsafe_allow_html=True)
+    # 🐰 DAILY ROTATING GARDEN QUEST
+    st.markdown("### 🎯 Today's Little Mission")
+
+    daily_quests = [
+        {
+            "name": "Bunny's Study Sprint",
+            "emoji": "🐰",
+            "description": "Complete 1 study task today!",
+            "goal": 1,
+            "reward": 15,
+        },
+        {
+            "name": "Flower Power",
+            "emoji": "🌻",
+            "description": "Complete 2 study tasks today!",
+            "goal": 2,
+            "reward": 20,
+        },
+        {
+            "name": "Garden Guardian",
+            "emoji": "🦋",
+            "description": "Complete 3 study tasks today!",
+            "goal": 3,
+            "reward": 30,
+        },
+    ]
+
+    # Rotate the quest automatically each day
+    quest_index = date.today().toordinal() % len(daily_quests)
+    quest = daily_quests[quest_index]
+
+    today_completed = database.get_today_completed_tasks(student_id)
+
+    progress = min(today_completed / quest["goal"], 1.0)
+
+    with st.container(border=True):
+        st.markdown(
+            f"## {quest['emoji']} {quest['name']}"
+        )
+
+        st.write(quest["description"])
+
+        st.progress(
+            progress,
+            text=f"{min(today_completed, quest['goal'])}/{quest['goal']} tasks completed"
+        )
+
+        st.markdown(
+            f"🎁 **Quest Reward: +{quest['reward']} XP**"
+        )
+
+        if today_completed >= quest["goal"]:
+            reward_claimed = database.claim_daily_quest_reward(
+                student_id,
+                quest["reward"]
+            )
+
+            if reward_claimed:
+                st.balloons()
+                st.success(
+                    f"Quest completed! +{quest['reward']} bonus XP! 🌸"
+                )
+            else:
+                st.success(
+                    "Quest completed! Your garden is proud of you! 🐰"
+                )
+                st.caption("Today's bonus reward has already been collected.")
+
+        else:
+            remaining = quest["goal"] - today_completed
+
+            st.info(
+                f"🌱 Just {remaining} more task(s) to complete your quest!"
+            )
+
+            st.caption(
+                "Keep growing, little learner. Your garden believes in you! 💗"
+            )
 
     st.subheader("➕ Add Study Task")
 
@@ -1128,19 +1437,70 @@ def render_study_planner(student):
 
     st.divider()
 
-    st.subheader("📋 My Saved Study Tasks")
+    st.subheader("📚 My Study Tasks")
 
     saved_plans = database.get_study_plans(student_id)
 
-    if saved_plans:
-        for plan in saved_plans:
+    pending_plans = [
+        plan for plan in saved_plans
+        if plan["status"] != "Completed"
+    ]
+
+    completed_plans = [
+        plan for plan in saved_plans
+        if plan["status"] == "Completed"
+    ]
+
+    # 🌱 ACTIVE TASKS
+    st.markdown("### 🌱 Active Tasks")
+
+    if pending_plans:
+        for plan in pending_plans:
             with st.container(border=True):
                 st.markdown(f"**{plan['subject']}**")
-                st.write(f"Task: {plan['task']}")
-                st.write(f"Study Date: {plan['study_date']}")
-                st.write(f"Status: {plan['status']}")
+                st.write(f"📖 Task: {plan['task']}")
+                st.write(f"📅 Study Date: {plan['study_date']}")
+
+                col1, col2 = st.columns(2)
+
+                if col1.button(
+                    "🌸 Complete (+10 XP)",
+                    key=f"complete_plan_{plan['id']}"
+                ):
+                    success = database.complete_study_plan(
+                        student_id, plan["id"]
+                    )
+                    if success:
+                        st.balloons()
+                        st.success("Your garden grew! +10 XP 🌷")
+                    st.rerun()
+
+                if col2.button(
+                    "🗑️ Delete",
+                    key=f"delete_plan_{plan['id']}"
+                ):
+                    database.delete_study_plan(
+                        student_id, plan["id"]
+                    )
+                    st.rerun()
     else:
-        st.info("You haven't added any study tasks yet.")
+        st.info("Your active task garden is empty. Add a new task! 🌱")
+
+    # 🌟 COMPLETED HISTORY
+    with st.expander(
+        f"🏆 Completed History ({len(completed_plans)})"
+    ):
+        if completed_plans:
+            for plan in completed_plans:
+                st.success(
+                    f"🌸 {plan['subject']} — {plan['task']}"
+                )
+                st.caption(
+                    f"Study Date: {plan['study_date']} | Completed"
+                )
+        else:
+            st.caption("Your achievements will bloom here! 🌷")
+
 
 
 # --- Quiz Generator -----------------------------------------------------------------
