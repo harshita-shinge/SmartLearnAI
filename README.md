@@ -1,47 +1,93 @@
+<div align="center">
+
 # 🎓 Learnova AI
 
-### AI-Based Smart Learning & Personalized Study Assistant
+### AI-Powered Smart Learning & Personalized Study Assistant
 
-<p align="center">
+**You bring the curiosity. Learnova AI brings the intelligence.**
 
-**"You bring the curiosity. Learnova AI brings the intelligence."**
+[![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Framework-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Machine Learning](https://img.shields.io/badge/ML-Scikit--learn-orange?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Database](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![AI](https://img.shields.io/badge/AI-Groq-black)](https://groq.com/)
+[![Status](https://img.shields.io/badge/Status-Project%20MVP-success)]()
 
-</p>
+**Learn Smarter. Explore Further. Grow Better.**
+
+</div>
+
+---
+
+## 📌 Table of Contents
+
+- [About the Project](#-about-the-project)
+- [Problem Statement](#-problem-statement)
+- [Our Solution](#-our-solution)
+- [Key Features](#-key-features)
+- [System Architecture](#-system-architecture)
+- [Technology Stack](#-technology-stack)
+- [Project Structure](#-project-structure)
+- [Installation and Setup](#-installation-and-setup)
+- [Application Workflow](#-application-workflow)
+- [Smart Revision Loop](#-smart-revision-loop)
+- [Machine Learning and Performance Analysis](#-machine-learning-and-performance-analysis)
+- [Project Demonstration](#-project-demonstration)
+- [Meet the Team](#-meet-the-team)
+- [Future Scope](#-future-scope)
+- [Security and Privacy](#-security-and-privacy)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ---
 
 ## 🌟 About the Project
 
-**Learnova AI** is an AI-powered personalized learning assistant designed to make studying smarter, easier, and more effective.
+**Learnova AI** is an AI-powered smart learning platform designed to make studying more interactive, personalized, and effective.
 
-It helps students understand complex concepts, explore study materials, practice through AI-generated quizzes, analyze their performance, and receive personalized revision recommendations.
+Students often work with lengthy notes, complex concepts, and multiple subjects while finding it difficult to identify their learning gaps and organize revision.
 
-By combining **Generative AI and Machine Learning**, Learnova AI aims to create an interactive learning environment that adapts to students' learning needs and academic performance.
+Learnova AI brings essential learning tools together in one platform. It combines Generative AI, Machine Learning, data analysis, and an interactive web interface to support students throughout their learning journey.
 
-> 🎯 **Project Type:** College Group Project  
-> 🚀 **Development Target:** 4-Day MVP  
-> 🛠️ **Project Status:** In Development
+The platform helps students explore study materials, interact with an AI Tutor, practice quizzes, monitor academic performance, and organize their study activities.
+
+> 🎯 **Project Type:** College Group Project
+> 🚀 **Development Approach:** Minimum Viable Product (MVP)
+> 💻 **Application:** Interactive Streamlit Web Application
 
 ---
 
-## 📌 Problem Statement
+## ❗ Problem Statement
 
-Students often struggle with lengthy study materials, understanding complex concepts, identifying weak topics, and managing their revision schedules.
+Students face several challenges during self-study:
 
-Traditional learning approaches may not adapt to individual learning needs and academic performance.
+- Understanding difficult concepts without immediate guidance.
+- Managing lengthy PDF notes and study materials.
+- Finding relevant practice questions for different topics.
+- Identifying weak areas through regular assessments.
+- Tracking learning progress over time.
+- Maintaining a consistent study and revision schedule.
 
-Learnova AI aims to address these challenges through AI-powered study assistance, intelligent practice, performance analysis, and personalized revision recommendations.
+Traditional study methods do not always provide personalized feedback or connect these activities into one learning workflow.
 
-## 🎯 Project Objectives
+Learnova AI aims to address these challenges through an integrated, AI-assisted learning environment.
 
-- Develop an AI tutor that explains concepts in simple language.
-- Allow students to upload PDF notes and study materials.
-- Generate summaries and important points from study materials.
-- Create interactive quizzes and evaluate student answers.
-- Analyze performance and identify weak topics.
-- Recommend topics that require additional practice.
-- Generate personalized study and revision plans.
-- Track learning progress through an interactive dashboard.
+---
+
+## 💡 Our Solution
+
+Learnova AI provides a centralized platform where students can:
+
+1. Interact with an AI Tutor for concept explanations.
+2. Work with uploaded study materials.
+3. Generate and attempt topic-based quizzes.
+4. Receive automatic quiz evaluation.
+5. Analyze scores and identify topics requiring improvement.
+6. Access personalized revision recommendations.
+7. Organize study activities through a Study Planner.
+8. Track learning progress through dashboards and analytics.
+
+The goal is to make learning more organized, interactive, and data-driven.
 
 ---
 
@@ -49,143 +95,161 @@ Learnova AI aims to address these challenges through AI-powered study assistance
 
 | Feature | Description |
 |---|---|
-| 👤 Student Profile | Manage student information and selected subjects. |
-| 📊 Dashboard | Display learning activity, quiz statistics, and progress. |
-| 📄 PDF Upload | Upload study materials and extract PDF text. |
-| 🤖 AI Tutor | Ask questions and receive AI-powered explanations. |
-| 📝 Notes Summarizer | Generate summaries and important points. |
-| 🧠 Smart Quiz Generator | Generate MCQs from uploaded study materials. |
-| ✅ Quiz Evaluation | Evaluate answers and calculate scores. |
-| 📈 Performance Analytics | Visualize quiz history and performance. |
-| 🎯 Weak Topic Detection | Identify topics requiring improvement. |
-| 📅 Personalized Study Planner | Organize study and revision sessions. |
-| 🔄 Smart Revision Loop | Recommend revision activities based on quiz performance. |
-
-*Features will be implemented incrementally based on development, testing, and integration.*
-
----
-
-## 🧰 Technology Stack
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Frontend | Streamlit | Interactive web interface |
-| Styling | CSS | User interface design |
-| Backend | Python | Application logic |
-| Database | SQLite | Store profiles, quiz results, and study plans |
-| Generative AI | Google Gemini API | AI tutor, summaries, and quiz generation |
-| Machine Learning | Scikit-learn | Text retrieval and performance analysis |
-| Data Processing | Pandas, NumPy | Data organization and processing |
-| PDF Processing | pypdf | Extract text from PDF files |
-| Visualization | Plotly | Interactive charts and analytics |
-| Version Control | Git and GitHub | Source-code management |
+| 👤 Student Authentication | Student login and account management. |
+| 📊 Interactive Dashboard | Overview of learning activity and progress. |
+| 👩‍🎓 Student Profile | Student information and profile management. |
+| 🤖 AI Tutor | AI-powered assistance for learning and concept explanations. |
+| 📚 Study Materials | Work with study resources and uploaded documents. |
+| 📝 Smart Quiz Generator | Practice through topic-based MCQ quizzes. |
+| ✅ Automatic Evaluation | Calculate quiz scores and evaluate submitted answers. |
+| 📈 Performance Analytics | View quiz history, scores, and performance trends. |
+| 🎯 Topic Analysis | Identify strong topics and topics requiring improvement. |
+| 💡 Personalized Recommendations | Receive revision suggestions based on quiz performance. |
+| 📅 Study Planner | Organize study activities and revision sessions. |
+| 🔥 Study Streaks | Track learning consistency. |
+| 🌱 Study Garden | Encourage regular study activity through progress tracking. |
 
 ---
 
 ## 🏗️ System Architecture
 
-```text
-                         STUDENT
-                            |
-                            v
-               STREAMLIT WEB APPLICATION
-              Dashboard | Profile | Quiz
-              AI Tutor | Notes | Study Plan
-                            |
-                            v
-                     PYTHON BACKEND
-                            |
-              +-------------+-------------+
-              |             |             |
-              v             v             v
-          GEMINI AI    ML / ANALYSIS   PDF PROCESSING
-          Tutor        Scikit-learn    pypdf
-          Summaries    Recommendations Text Extraction
-          Quiz         Topic Analysis
-              |             |             |
-              +-------------+-------------+
-                            |
-                            v
-                     SQLITE DATABASE
-                Students | Quiz Results | Study Plans
-                            |
-                            v
-               PERSONALIZED LEARNING OUTPUT
-              Explanations | Practice | Revision
-                 Recommendations | Progress
+Learnova AI follows a modular application architecture. The Streamlit interface communicates with Python application modules, AI services, machine learning components, and the SQLite database.
+
+```mermaid
+flowchart TD
+    A[Student] --> B[Streamlit Web Application]
+
+    B --> C[Authentication]
+    B --> D[Dashboard and Profile]
+    B --> E[AI Tutor and Study Materials]
+    B --> F[Quiz Generator]
+    B --> G[Performance Analytics]
+    B --> H[Study Planner]
+
+    E --> I[Groq AI Integration]
+    F --> I
+
+    F --> J[Quiz Evaluation]
+    J --> K[Performance Analysis]
+
+    K --> L[Scikit-learn ML Components]
+    K --> M[Personalized Recommendations]
+
+    C --> N[(SQLite Database)]
+    J --> N
+    K --> N
+    H --> N
+
+    M --> B
+    L --> B
 ```
 
-### 🧩 Modular AI Responsibilities
+### 🧩 Modular Components
 
-The project is organized into four major Python modules:
+| Component | Responsibility |
+|---|---|
+| Authentication | Student login and account handling. |
+| AI Integration | AI-powered learning assistance. |
+| Quiz Module | Quiz generation, submission, and evaluation. |
+| Performance Module | Score analysis and topic identification. |
+| ML Components | Machine learning-based performance analysis. |
+| Database Module | Persistent storage of application data. |
+| Planner Module | Study planning and progress tracking. |
 
-- **Tutor Module:** Answers student questions and explains concepts using available study materials.
-- **Quiz Module:** Generates and evaluates practice questions.
-- **Performance Module:** Analyzes quiz history and identifies topics requiring revision.
-- **Planner Module:** Creates study and revision schedules based on student needs.
+---
 
-These are modular application components, not autonomous multi-agent orchestration.
+## 🧰 Technology Stack
+
+| Category | Technology | Purpose |
+|---|---|---|
+| Frontend | Streamlit | Interactive web interface |
+| Styling | CSS | Application design and styling |
+| Backend | Python | Application logic |
+| Generative AI | Groq API | AI-powered learning functionality |
+| Machine Learning | Scikit-learn | Performance analysis |
+| Data Processing | Pandas, NumPy | Data handling and analysis |
+| Visualization | Plotly | Interactive analytics and charts |
+| Database | SQLite | Student and learning data storage |
+| PDF Processing | pypdf | PDF text extraction |
+| Model Persistence | Joblib | Saving and loading ML models |
+| Version Control | Git | Source-code version management |
+| Code Hosting | GitHub | Collaboration and project hosting |
 
 ---
 
 ## 📁 Project Structure
 
+The project is organized into separate application, module, model, and asset components.
+
 ```text
-LearnovaAI/
+SmartLearnAI/
 │
-├── app.py
-├── database.py
+├── smart_learning_app/
+│   ├── app.py
+│   ├── pages.py
+│   ├── auth.py
+│   ├── database.py
+│   ├── styles.py
+│   └── learnova.db
+│
+├── modules/
+│   ├── ml_engine.py
+│   ├── performance.py
+│   ├── attempt_tracker.py
+│   ├── data_preparation.py
+│   └── train_model.py
+│
+├── models/
+│   └── performance_model.pkl
+│
+├── assets/
+│
 ├── requirements.txt
 ├── .env
 ├── .gitignore
-│
-├── modules/
-│   ├── tutor.py
-│   ├── pdf_processor.py
-│   ├── quiz.py
-│   ├── performance.py
-│   └── planner.py
-│
-├── data/
-│   └── smartlearn.db
-│
-└── assets/
-    └── style.css
+└── README.md
 ```
 
-**Note:** The SQLite database will be created locally by the application. Database files containing student information should not be committed to the public repository.
+*Note: This is a high-level representation of the main project components. Additional files and subdirectories may exist in the repository.*
 
 ---
 
-## ⚙️ Requirements
+## ⚙️ Installation and Setup
 
-Before running Learnova AI, make sure you have:
+Follow these steps to run Learnova AI locally.
 
-- Python 3.11 (recommended)
-- Visual Studio Code or another Python editor
+### 1. Prerequisites
+
+Make sure you have installed:
+
+- Python
 - Git
-- Internet connection for Gemini API features
-- Google Gemini API key
+- Visual Studio Code or another Python editor
+- Internet connection for AI-powered features
 
----
-
-## 🚀 Installation and Setup
-
-### 1. Clone the Repository
+### 2. Clone the Repository
 
 ```bash
 git clone https://github.com/harshita-shinge/SmartLearnAI.git
+```
+
+Navigate to the project folder:
+
+```bash
 cd SmartLearnAI
 ```
 
-*The repository URL and folder name can be updated if the GitHub repository is renamed to LearnovaAI.*
-
-### 2. Create a Virtual Environment
+### 3. Create a Virtual Environment
 
 **Windows PowerShell:**
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
+```
+
+Activate it:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -196,41 +260,46 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+### 4. Install Dependencies
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+Upgrade pip:
+
+```powershell
+python -m pip install --upgrade pip
 ```
 
-### 3. Install Dependencies
+Install the required packages:
 
-```bash
-python -m pip install --upgrade pip
+```powershell
 pip install -r requirements.txt
 ```
 
-### 4. Configure Gemini API Key
+### 5. Configure Environment Variables
 
 Create a `.env` file in the project root directory.
 
+Add the API key variable expected by the application's Groq integration:
+
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
-Replace the placeholder with your actual API key.
+Replace the placeholder with your actual API key and use the exact environment-variable name configured in the application.
 
-⚠️ **Security Reminder:** Never upload `.env`, API keys, credentials, or private student information to GitHub.
+**Important:** Never upload API keys, passwords, credentials, or `.env` files to GitHub.
 
-### 5. Run the Application
+### 6. Run the Application
 
-```bash
-streamlit run app.py
+From the project root directory, run:
+
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+streamlit run smart_learning_app/app.py
 ```
 
-Open the local URL displayed in your terminal.
+The application will open in your browser.
 
-Default Streamlit address:
+Default local address:
 
 ```text
 http://localhost:8501
@@ -238,130 +307,174 @@ http://localhost:8501
 
 ---
 
+## 🔄 Application Workflow
+
+The typical student workflow in Learnova AI is:
+
+```mermaid
+flowchart TD
+    A[Student Login] --> B[Dashboard]
+    B --> C[Explore Study Materials]
+    C --> D[Use AI Tutor]
+    D --> E[Attempt Quiz]
+    E --> F[Automatic Evaluation]
+    F --> G[Performance Analytics]
+    G --> H[Identify Topics to Improve]
+    H --> I[Personalized Recommendations]
+    I --> J[Study Planner]
+    J --> K[Practice Again]
+    K --> G
+```
+
+This workflow connects learning, assessment, feedback, and revision.
+
+---
+
+## 🧠 Smart Revision Loop
+
+One of the central ideas behind Learnova AI is the **Smart Revision Loop**.
+
+Instead of treating quizzes as isolated activities, the platform uses quiz performance to help students identify what they should revise next.
+
+### How It Works
+
+1. The student attempts a topic-based quiz.
+2. The application evaluates the submitted answers.
+3. Quiz scores are stored in the database.
+4. Performance analysis identifies strong and weak areas.
+5. The application provides recommendations for topics requiring additional practice.
+6. Students can organize revision activities through the Study Planner.
+7. Subsequent quiz attempts help track progress.
+
+### Performance Categories
+
+| Score Range | Category | Suggested Action |
+|---|---|---|
+| 75% and above | 🟢 Strong | Continue practicing and maintain performance. |
+| 50%–74.99% | 🟡 Needs Revision | Revise concepts and attempt more questions. |
+| Below 50% | 🔴 Weak | Focus on fundamentals and additional practice. |
+
+---
+
+## 📊 Machine Learning and Performance Analysis
+
+Learnova AI incorporates Machine Learning and data analysis to support student performance tracking.
+
+The performance analysis components work with recorded quiz data to help identify learning patterns.
+
+Key activities include:
+
+- Processing quiz attempt records.
+- Calculating scores and average performance.
+- Analyzing topic-wise results.
+- Identifying strong and weak topics.
+- Generating revision recommendations.
+- Visualizing performance trends.
+
+**Machine Learning Technology:** Scikit-learn
+
+**Model:** Random Forest Regressor is used in the project's performance-model implementation.
+
+The recommendations are intended to support learning decisions and should not be interpreted as guaranteed predictions of academic outcomes.
+
+---
+
+## 🎬 Project Demonstration
+
+Explore the source code and watch the project demonstration.
+
+### 🔗 GitHub Repository
+
+[**View Learnova AI on GitHub**](https://github.com/harshita-shinge/SmartLearnAI)
+
+### ▶️ Project Demo Video
+
+**[https://drive.google.com/file/d/1Ru-S8W6EuvGyOzpg8jgvkQtR5wVEdqIL/view?usp=drivesdk]**
+
+You can also embed a YouTube demonstration after uploading the final project video.
+
+---
+
 ## 👥 Meet the Team
 
 Learnova AI is developed collaboratively by a team of four members.
 
-| Contributor | GitHub ID |
+| Contributor | GitHub Profile |
 |---|---|
-| **Harshita Shinge** | [@harshita-shinge](https://github.com/harshita-shinge) |
-| **Anshu Sharma** | [@anshusharma246-dot](https://github.com/anshusharma246-dot) |
-| **Rutuja Shelke** | [rutujashelke246-source](https://github.com/rutujashelke246-source) |
-| **Vishakha Mahajan** | [vishakha0430](https://github.com/vishakha0430) |
+| Harshita Shinge | [@harshita-shinge](https://github.com/harshita-shinge) |
+| Anshu Sharma | [@anshusharma246-dot](https://github.com/anshusharma246-dot) |
+| Rutuja Shelke | [@rutujashelke246-source](https://github.com/rutujashelke246-source) |
+| Vishakha Mahajan | [@vishakha0430](https://github.com/vishakha0430) |
 
-*GitHub profile links for the remaining contributors will be added once their usernames are confirmed.*
+### Team Responsibilities
 
-### 🤝 Team Responsibilities
-
-| Member | Responsibility | Main Deliverables |
-|---|---|---|
-| Member 1 | Frontend and Database | Dashboard, profile, SQLite setup |
-| Member 2 | PDF Processing and Generative AI | PDF upload, AI tutor, summaries |
-| Member 3 | Quiz and Machine Learning | Quiz generation, evaluation, performance analysis |
-| Member 4 | Planner and Integration | Study planner, integration, testing, documentation |
-
-### 🔄 Development Handover
-
-1. Member 1 develops the dashboard and database foundation.
-2. Member 2 integrates PDF processing and Generative AI functionality.
-3. Member 3 implements quizzes and performance analysis.
-4. Member 4 integrates the planner, tests the application, and prepares the final demonstration.
-
-Each member should provide the complete updated project folder, setup instructions, and testing evidence during handover.
-
----
-
-## 🗓️ Four-Day Development Roadmap
-
-| Day | Development Activities |
+| Member | Responsibility |
 |---|---|
-| **Day 1** | Environment setup, dashboard, student profile, SQLite database |
-| **Day 2** | PDF upload, text extraction, Gemini integration, AI tutor, summaries |
-| **Day 3** | Quiz generation, evaluation, performance analysis, weak-topic recommendations |
-| **Day 4** | Personalized planner, integration, testing, GitHub documentation, demo |
-
-*This is a target schedule for a minimum viable college-project demonstration. Advanced features may require additional development time.*
+| Member 1 | Frontend and Database |
+| Member 2 | PDF Processing and Generative AI |
+| Member 3 | Quiz Generation and Machine Learning |
+| Member 4 | Study Planner, Integration, and Testing |
 
 ---
 
-## 🧠 Our Key Differentiator: Smart Revision Loop
+## 🔮 Future Scope
 
-The **Smart Revision Loop** is one of the key concepts behind Learnova AI.
+Learnova AI can be extended with additional capabilities:
 
-It aims to make learning continuous and performance-driven.
-
-### How It Works
-
-1. 📝 Student attempts a quiz.
-2. 📊 Application records quiz scores by topic.
-3. 🎯 System identifies topics that need improvement.
-4. 💡 Application recommends revision materials and practice questions.
-5. 📅 Planner schedules another revision session.
-6. 📈 Later quiz results help track learning improvement.
-
-The recommendations will be based on recorded quiz data and clearly defined rules, rather than guaranteed predictions of academic performance.
-
----
-
-## 🔐 Security and Data Privacy
-
-- Store API keys using environment variables or deployment secrets.
-- Never upload `.env` files or credentials to GitHub.
-- Do not commit local SQLite databases containing private student information.
-- Use sample or test student data for demonstrations.
-- Validate uploaded files and handle unreadable PDFs.
-- Review AI-generated content before relying on it for exam preparation.
-
----
-
-## 📦 Expected Deliverables
-
-- Working Learnova AI web application.
-- Source code hosted on GitHub.
-- PDF upload and AI-powered study assistance.
-- Quiz generation and performance analysis.
-- Personalized study planner and recommendations.
-- Project report and presentation.
-- Screenshots and demonstration video.
-
----
-
-## 🔮 Future Enhancements
-
-- Advanced adaptive learning models.
-- Spaced-repetition scheduling.
+- Advanced adaptive learning algorithms.
+- Spaced-repetition-based revision scheduling.
 - Support for additional document formats.
-- Detailed student progress reports.
-- Cloud database for multi-user deployment.
-- Improved authentication and role-based access.
+- More detailed learning analytics.
+- Improved personalized recommendations.
+- Cloud database integration.
+- Mobile-friendly application experience.
 - Expanded language support.
+- Additional AI-powered learning tools.
 
 ---
 
-## 🤝 Contribution Guidelines
+## 🔐 Security and Privacy
 
-We welcome collaboration and contributions from all team members.
+We follow basic security practices to protect application data and credentials.
 
-- Coordinate before modifying shared files or database structures.
-- Follow the agreed project folder structure.
-- Test new functionality before integration.
-- Keep API keys and private information secure.
-- Provide clear commit messages when pushing changes.
+- Keep API keys in environment variables.
+- Never commit `.env` files or credentials.
+- Avoid uploading private student information.
+- Keep local databases containing personal information out of public repositories.
+- Validate uploaded files before processing.
+- Review AI-generated explanations and learning material.
+
+---
+
+## 🤝 Contributing
+
+Contributions and improvements from team members are welcome.
+
+1. Coordinate with the team before modifying shared modules.
+2. Follow the existing project structure.
+3. Test changes before integrating them.
+4. Avoid committing local databases and sensitive files.
+5. Use meaningful Git commit messages.
+6. Update documentation when introducing new functionality.
 
 ---
 
 ## 📄 License
 
-A license has not yet been selected. A suitable license should be added before distributing or reusing this project publicly.
+This project is currently developed as an academic group project.
+
+A formal open-source license has not yet been selected.
 
 ---
 
-<p align="center">
+<div align="center">
 
-### 🎓 Learnova AI
+## 🎓 Learnova AI
 
 **You bring the curiosity. Learnova AI brings the intelligence.**
 
 *Learn Smarter. Explore Further. Grow Better.*
 
-</p>
+Developed with ❤️ by the Learnova AI Team.
+
+</div>
