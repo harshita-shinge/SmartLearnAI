@@ -236,27 +236,63 @@ def get_students():
         return conn.execute("SELECT * FROM students ORDER BY id DESC").fetchall()
 
 
+
+def get_student_by_email(email):
+    """Get a student by email address."""
+    with _connection() as conn:
+        return conn.execute(
+            """
+            SELECT *
+            FROM students
+            WHERE email = ?
+            """,
+            (email,),
+        ).fetchone()
+
+
 def update_student_profile(
     student_id,
-    name,
-    age,
-    course,
-    mobile,
-    class_year,
-    stream,
-    institution,
-    roll_number,
-    date_of_birth,
+    name=None,
+    age=None,
+    course=None,
+    mobile=None,
+    class_year=None,
+    stream=None,
+    institution=None,
+    roll_number=None,
+    date_of_birth=None,
 ):
-    """Update a student's profile fields; return the fresh row or None."""
+    """Update a student's profile using either supported calling style.
+
+    Supports:
+    1. update_student_profile(student_id, data_dict)
+    2. update_student_profile(student_id, name, age, course, ...)
+    """
+    if isinstance(name, dict):
+        data = name
+        name = data.get("name")
+        age = data.get("age")
+        course = data.get("course")
+        mobile = data.get("mobile_number")
+        class_year = data.get("class_year")
+        stream = data.get("stream")
+        institution = data.get("institution")
+        roll_number = data.get("roll_number")
+        date_of_birth = data.get("date_of_birth")
+
     with _connection() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
+        cursor = conn.execute(
             """
-            UPDATE students SET
-                name = ?, age = ?, course = ?, mobile_number = ?,
-                class_year = ?, stream = ?, institution = ?,
-                roll_number = ?, date_of_birth = ?
+            UPDATE students
+            SET name = ?,
+                age = ?,
+                course = ?,
+                mobile_number = ?,
+                class_year = ?,
+                stream = ?,
+                institution = ?,
+                roll_number = ?,
+                date_of_birth = ?
             WHERE id = ?
             """,
             (
@@ -267,14 +303,12 @@ def update_student_profile(
         )
 
         if cursor.rowcount == 0:
-            return None
+            return False
 
-        return cursor.execute(
-            "SELECT * FROM students WHERE id = ?", (student_id,)
+        return conn.execute(
+            "SELECT * FROM students WHERE id = ?",
+            (student_id,),
         ).fetchone()
-
-
-# --- Study plans -------------------------------------------------------------------
 
 def add_study_plan(student_id, subject, task, study_date):
     """Add a study plan."""
@@ -525,7 +559,6 @@ def get_study_streak(student_id):
 
         return dict(streak)
 
-
 # --- Quiz results -------------------------------------------------------------------
 
 def add_quiz_result(student_id, subject, total_questions, correct_answers, score):
@@ -626,3 +659,62 @@ def check_password_data():
             "FORMAT OK:",
             bool(row["password_hash"]) and "$" in row["password_hash"],
         )
+
+def save_study_plan(student_id, subject, task, study_date):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            INSERT INTO study_plans
+            (student_id, subject, task, study_date)
+            VALUES (?, ?, ?, ?)
+        """, (student_id, subject, task, study_date))
+
+        conn.commit()
+        return True
+
+    except Exception as e:
+        print("Study plan save error:", e)
+        return False
+
+    finally:
+        conn.close()
+
+def update_study_plan(plan_id, subject, task, study_date):
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute("""
+            UPDATE study_plans
+            SET subject = ?, task = ?, study_date = ?
+            WHERE id = ?
+        """, (subject, task, study_date, plan_id))
+
+        conn.commit()
+        return cursor.rowcount > 0
+
+    except Exception as e:
+        print("Study plan update error:", e)
+        return False
+
+    finally:
+        conn.close()
+def update_study_plan_status(plan_id, status):
+    conn = get_connection()
+
+    try:
+        conn.execute("""
+            UPDATE study_plans
+            SET status = ?
+            WHERE id = ?
+        """, (status, plan_id))
+
+        conn.commit()
+        return True
+
+    except Exception as e:
+        print("Study plan status update error:", e)
+        return False
+
+    finally:
+        conn.close()

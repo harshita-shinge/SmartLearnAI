@@ -16,48 +16,112 @@ import streamlit.components.v1 as components
 import plotly.express as px
 
 from modules.quiz import evaluate_and_save_quiz
+from modules.quiz_generator import generate_quiz, QuizGenerationError
 from smart_learning_app import database
 from datetime import date
 from modules.planner import generate_study_plan
 from textwrap import dedent
 
-# Reused demo question bank for the Quiz Generator page
-DEMO_QUESTIONS = [
-    {
-        "question": "What does AI stand for?",
-        "options": ["Artificial Intelligence", "Automatic Internet", "Advanced Input", "None"],
-        "correct_answer": "Artificial Intelligence",
-    },
-    {
-        "question": "Which language is commonly used in AI?",
-        "options": ["HTML", "Python", "CSS", "SQL"],
-        "correct_answer": "Python",
-    },
-    {
-        "question": "What is Machine Learning?",
-        "options": [
-            "A programming language",
-            "A type of database",
-            "A subset of AI",
-            "An operating system",
-        ],
-        "correct_answer": "A subset of AI",
-    },
-]
-
-
 # --- Dashboard -----------------------------------------------------------------
-
 def render_dashboard(student):
-    st.title("🎓 Student Dashboard")
+    st.title("Student Dashboard")
     st.subheader(f"Welcome back, {student['name']}!")
     st.write("Your Personalized Smart Learning Companion")
-    st.info("Explore your learning tools using the sidebar.")
 
-    col1, col2 = st.columns(2)
-    col1.metric("Student Account", "Active")
-    col2.metric("Learning Platform", "Learnova AI")
+    dashboard = PerformanceDashboard()
+    summary = dashboard.get_summary(student["id"])
+    attempts = database.get_quiz_attempts(student["id"])
 
+    # Summary metrics
+    if "message" in summary:
+        overall_average = 0
+        strong_topics = 0
+        weak_topics = 0
+    else:
+        overall_average = summary["overall_average"]
+        strong_topics = len(summary["strong_topics"])
+        weak_topics = len(summary["weak_topics"])
+
+    st.subheader("Your Learning Overview")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Overall Average", f"{overall_average}%")
+    col2.metric("Quizzes Completed", len(attempts))
+    col3.metric("Strong Topics", strong_topics)
+    col4.metric("Topics to Improve", weak_topics)
+
+    st.divider()
+
+    # Recent quiz activity
+    st.subheader("Recent Quiz Activity")
+
+    if not attempts:
+        st.info(
+            "You haven't attempted any quizzes yet. "
+            "Generate your first quiz to start tracking your progress!"
+        )
+    else:
+        recent_activity = [
+            {
+                "Date": attempt["attempted_at"],
+                "Topic": attempt["topic"],
+                "Score": f"{attempt['score']}/{attempt['total_questions']}",
+                "Percentage": f"{attempt['percentage']}%",
+            }
+            for attempt in attempts[:5]
+        ]
+
+        st.dataframe(
+            recent_activity,
+            hide_index=True,
+            width="stretch",
+        )
+
+        # Score progression
+        st.subheader("Your Score Progression")
+
+        chronological_attempts = list(reversed(attempts))
+
+        chart_data = [
+            {
+                "Attempt": index + 1,
+                "Topic": attempt["topic"],
+                "Score": attempt["percentage"],
+            }
+            for index, attempt in enumerate(chronological_attempts)
+        ]
+
+        figure = px.line(
+            chart_data,
+            x="Attempt",
+            y="Score",
+            markers=True,
+            color_discrete_sequence=["#9475ff"],
+            hover_data=["Topic"],
+            range_y=[0, 100],
+            labels={
+                "Score": "Score (%)",
+                "Attempt": "Quiz Attempt",
+            },
+        )
+
+        figure.update_layout(
+            plot_bgcolor="#11182c",
+            paper_bgcolor="#11182c",
+            font_color="#f4f4ff",
+            yaxis=dict(gridcolor="#29314a"),
+            xaxis=dict(gridcolor="#29314a"),
+        )
+
+        st.plotly_chart(figure, width="stretch")
+
+    st.divider()
+    st.subheader("Continue Learning")
+    st.write(
+        "Use the sidebar to generate quizzes, "
+        "explore learning materials and review your performance."
+    )
 
 # --- My Profile -----------------------------------------------------------------
 
@@ -600,46 +664,115 @@ def render_study_planner(student):
 # --- Quiz Generator -----------------------------------------------------------------
 
 def render_quiz(student):
-    st.title("📝 Quiz Generator")
+    st.title("📝 AI Quiz Generator")
+    st.write("Generate personalized MCQs using AI and your study notes.")
 
-    topic = st.text_input("Enter Quiz Topic")
+    topic = st.text_input(
+        "Enter Quiz Topic",
+        placeholder="e.g. Python Programming",
+    )
 
-    if st.button("Generate Quiz"):
-        st.session_state.quiz_questions = DEMO_QUESTIONS
-        st.session_state.quiz_topic = topic if topic else "General Knowledge"
-        st.session_state.quiz_submitted = False
+    use_notes = st.checkbox(
+        "Generate questions from my uploaded PDF notes",
+        value=True,
+    )
+
+    if st.button("Generate Quiz", type="primary"):
+        if not topic.strip():
+            st.warning("Please enter a quiz topic.")
+        else:
+            notes = ""
+
+            if use_notes:
+                pdf_pages = st.session_state.get("pdf_pages", [])
+
+                if pdf_pages:
+                    notes = "\n\n".join(
+                        page.get("text", "")
+                        for page in pdf_pages
+                        if page.get("text")
+                    )
+
+            try:
+                with st.spinner("Generating your AI quiz..."):
+                    questions = generate_quiz(topic.strip(), notes)
+
+                st.session_state.quiz_questions = questions
+                st.session_state.quiz_topic = topic.strip()
+                st.session_state.quiz_submitted = False
+                st.session_state.quiz_generation_id = (
+                    st.session_state.get("quiz_generation_id", 0) + 1
+                )
+
+                st.success("Your AI quiz is ready!")
+
+                if use_notes and not notes:
+                    st.info(
+                        "No uploaded PDF notes were found. "
+                        "Questions were generated using the AI model's knowledge."
+                    )
+
+            except QuizGenerationError as error:
+                st.error(str(error))
 
     if "quiz_questions" not in st.session_state:
         return
 
+    questions = st.session_state.quiz_questions
+    generation_id = st.session_state.get("quiz_generation_id", 0)
+
+    st.divider()
+    st.subheader(f"Quiz: {st.session_state.quiz_topic}")
+    st.caption(f"Total Questions: {len(questions)}")
+
+    if st.session_state.get("quiz_submitted", False):
+        st.info("You have already submitted this quiz. Generate a new quiz to try again.")
+        return
+
     student_answers = {}
 
-    for index, question in enumerate(st.session_state.quiz_questions):
+    for index, question in enumerate(questions):
         st.subheader(f"Q{index + 1}. {question['question']}")
+
         answer = st.radio(
             "Select your answer:",
             question["options"],
-            key=f"quiz_answer_{index}",
+            key=f"quiz_answer_{generation_id}_{index}",
+            index=None,
         )
-        student_answers[index] = answer
 
-    if not st.button("Submit Quiz"):
-        return
+        if answer is not None:
+            student_answers[index] = answer
 
-    results = evaluate_and_save_quiz(
-        st.session_state.quiz_questions,
-        student_answers,
-        student["id"],
-        st.session_state.quiz_topic,
-    )
+    if st.button("Submit Quiz", type="primary"):
+        results = evaluate_and_save_quiz(
+            questions,
+            student_answers,
+            student["id"],
+            st.session_state.quiz_topic,
+        )
 
-    st.session_state.quiz_submitted = True
-    st.success("Quiz submitted successfully!")
-    st.metric("Score", f"{results['correct']} / {results['total']}")
-    st.metric("Percentage", f"{results['percentage']}%")
-    st.write(f"Correct: {results['correct']}")
-    st.write(f"Incorrect: {results['incorrect']}")
-    st.write(f"Unanswered: {results['unanswered']}")
+        st.session_state.quiz_submitted = True
+
+        st.success("Quiz submitted successfully!")
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Score",
+            f"{results['correct']} / {results['total']}",
+        )
+
+        col2.metric(
+            "Percentage",
+            f"{results['percentage']}%",
+        )
+
+        st.write(f"Correct: {results['correct']}")
+        st.write(f"Incorrect: {results['incorrect']}")
+        st.write(f"Unanswered: {results['unanswered']}")
+
+        st.info("Your quiz attempt has been recorded.")
 
 
 # --- Performance Analytics ------------------------------------------------------------

@@ -1,4 +1,4 @@
-
+﻿
 "use strict";
 
 // =============================================
@@ -94,15 +94,18 @@ let studyInterval = null;
 function updateStudentProfile(name, email) {
     const displayName = name || "Student";
 
+    // Update selected avatar in welcome section
+    const savedAvatar = localStorage.getItem("selectedAvatar") || "girl1";
+
     if ($("welcomeAvatar")) {
-    $("welcomeAvatar").textContent =
-        localStorage.getItem("selectedAvatar") || "🧑🏻‍🎓";
-}
+        updateWelcomeAvatar(savedAvatar);
+    }
 
     if ($("welcomeText")) {
-    $("welcomeText").textContent =
-        `Welcome back, ${displayName}!`;
-}
+        $("welcomeText").textContent =
+            `Welcome back, ${displayName}!`;
+    }
+
     if ($("profileAvatar")) {
         $("profileAvatar").textContent =
             displayName.charAt(0).toUpperCase();
@@ -119,6 +122,104 @@ function updateStudentProfile(name, email) {
     }
 }
 
+// =============================================
+// LOAD STUDENT PERSONAL PROFILE
+// =============================================
+
+async function loadStudentPersonalProfile() {
+
+    const studentEmail = localStorage.getItem("studentEmail");
+
+    if (!studentEmail) return;
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/student/${encodeURIComponent(studentEmail)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load student profile.");
+        }
+
+        const student = await response.json();
+
+        $("editStudentName").value = student.name || "";
+        $("editStudentEmail").value = student.email || "";
+        $("editStudentMobile").value = student.mobile_number || "";
+        $("editStudentDOB").value = student.date_of_birth || "";
+        $("editStudentStream").value = student.stream || "";
+        $("editStudentCourse").value = student.course || "";
+        $("editStudentCollege").value = student.institution || "";
+        $("editStudentYear").value = student.class_year || "";
+        $("editStudentRoll").value = student.roll_number || "";
+        $("editStudentAge").value = student.age ?? "";
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+    }
+}
+// =============================================
+// SAVE STUDENT PERSONAL PROFILE
+// =============================================
+
+safeListen($("studentProfileForm"), "submit", async event => {
+
+    event.preventDefault();
+
+    const studentId = localStorage.getItem("studentId");
+    const message = $("studentProfileMessage");
+
+    if (!studentId) {
+        message.textContent = "Student ID not found. Please login again.";
+        return;
+    }
+
+    const profileData = {
+        name: $("editStudentName").value.trim(),
+        age: $("editStudentAge").value || null,
+        mobile_number: $("editStudentMobile").value.trim(),
+        date_of_birth: $("editStudentDOB").value,
+        stream: $("editStudentStream").value.trim(),
+        course: $("editStudentCourse").value.trim(),
+        institution: $("editStudentCollege").value.trim(),
+        class_year: $("editStudentYear").value.trim(),
+        roll_number: $("editStudentRoll").value.trim()
+    };
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/student/${studentId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(profileData)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Profile update failed.");
+        }
+
+        localStorage.setItem("studentName", profileData.name);
+
+        updateStudentProfile(
+            profileData.name,
+            localStorage.getItem("studentEmail")
+        );
+
+        message.textContent = "Profile updated successfully!";
+        message.style.color = "green";
+
+    } catch (error) {
+        console.error("Profile update error:", error);
+        message.textContent = error.message;
+        message.style.color = "red";
+    }
+});
 // =============================================
 // PAGE NAVIGATION
 // =============================================
@@ -138,7 +239,7 @@ function showDashboard() {
     displaySubjects();
     displayGoals();
     populatePlannerSubjects();
-    displayPlannerTasks();
+    loadPlannerTasksFromDatabase();
     updateStudyTimer();
     updateAchievements();
     updateStatistics();
@@ -150,9 +251,60 @@ function showDashboard() {
     });
 }
 
+function showStudentProfilePage() {
+    if (authSection) authSection.style.display = "none";
+
+    const hero = document.querySelector(".hero");
+    const features = document.querySelector(".features");
+
+    if (hero) hero.style.display = "none";
+    if (features) features.style.display = "none";
+
+    dashboard?.classList.add("hidden");
+    studyPage?.classList.add("hidden");
+    $("avatarSelectionPage")?.classList.add("hidden");
+
+    $("studentProfileArea")?.classList.remove("hidden");
+
+    loadStudentPersonalProfile();
+
+    $("studentProfileArea")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function showAvatarSelectionPage() {
+    $("studentProfileArea")?.classList.add("hidden");
+    dashboard?.classList.add("hidden");
+    studyPage?.classList.add("hidden");
+
+    $("avatarSelectionPage")?.classList.remove("hidden");
+
+    $("avatarSelectionPage")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+function showStudentProfileFromAvatar() {
+    $("avatarSelectionPage")?.classList.add("hidden");
+    $("studentProfileArea")?.classList.remove("hidden");
+
+    $("studentProfileArea")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+safeListen($("openAvatarSelectionBtn"), "click", showAvatarSelectionPage);
+safeListen($("backToProfileFromAvatar"), "click", showStudentProfileFromAvatar);
+
 function showLandingPage() {
     dashboard?.classList.add("hidden");
     studyPage?.classList.add("hidden");
+    $("studentProfileArea")?.classList.add("hidden");
+    $("avatarSelectionPage")?.classList.add("hidden");
 
     const hero = document.querySelector(".hero");
     const features = document.querySelector(".features");
@@ -183,6 +335,7 @@ safeListen(startBtn, "click", () => {
         block: "center"
     });
 });
+
 document.querySelectorAll("[data-target]").forEach(link => {
     link.addEventListener("click", event => {
         const target = $(link.dataset.target);
@@ -196,8 +349,23 @@ document.querySelectorAll("[data-target]").forEach(link => {
     });
 });
 
-// =============================================
+// OPEN MY PROFILE FROM TOPBAR AVATAR
+safeListen($("topbarAvatar"), "click", () => {
+    showStudentProfilePage();
+});
 
+safeListen($("topbarAvatar"), "keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showStudentProfilePage();
+    }
+});
+
+// BACK TO DASHBOARD FROM PROFILE
+safeListen($("backToDashboardFromProfile"), "click", () => {
+    $("studentProfileArea")?.classList.add("hidden");
+    showDashboard();
+});
 // =============================================
 // LEARNOVA AI - FRONTEND DEMO AUTHENTICATION
 // =============================================
@@ -347,6 +515,12 @@ safeListen(signupForm, "submit", event => {
     signupForm.reset();
     loginForm?.reset();
 
+localStorage.removeItem("studentId");
+localStorage.removeItem("studentName");
+localStorage.removeItem("studentEmail");
+
+showLandingPage();
+
     if ($("loginEmail")) {
         $("loginEmail").value = email;
     }
@@ -361,7 +535,7 @@ safeListen(signupForm, "submit", event => {
 // LOGIN
 // =============================================
 
-safeListen(loginForm, "submit", event => {
+safeListen(loginForm, "submit", async event => {
     event.preventDefault();
 
     const email = $("loginEmail")?.value.trim().toLowerCase();
@@ -387,20 +561,39 @@ safeListen(loginForm, "submit", event => {
         showMessage("Incorrect password. Please try again.");
         return;
     }
+// Fetch student details from SQLite through Flask API
+try {
+    const response = await fetch(
+        `http://127.0.0.1:5000/api/student/${encodeURIComponent(email)}`
+    );
 
-    // Keep profile information available to the existing dashboard
-    localStorage.setItem("studentName", existingUser.name);
-    localStorage.setItem("studentEmail", existingUser.email);
+    if (!response.ok) {
+        showMessage("Student record not found in database.");
+        return;
+    }
 
-    updateStudentProfile(existingUser.name, existingUser.email);
+    const student = await response.json();
+
+    localStorage.setItem("studentId", student.id);
+    localStorage.setItem("studentName", student.name);
+    localStorage.setItem("studentEmail", student.email);
+
+    updateStudentProfile(student.name, student.email);
+
+    // Load personal profile details from SQLite
+    await loadStudentPersonalProfile();
 
     showDashboard();
-});
 
+} catch (error) {
+    console.error("Login API error:", error);
+    showMessage("Unable to connect to database. Please start the API server.");
+}
+
+});
 // =============================================
 // FORGOT PASSWORD
 // =============================================
-
 safeListen(forgotPasswordBtn, "click", () => {
     showAuthForm("forgot");
 
@@ -619,7 +812,7 @@ function displaySubjects() {
         const empty = document.createElement("div");
         empty.className = "empty-subjects";
         empty.innerHTML = `
-            <span>📚</span>
+            <span>ðŸ“š</span>
             <h3>No Subjects Added Yet</h3>
             <p>Add your first subject to start learning.</p>
         `;
@@ -636,7 +829,7 @@ function displaySubjects() {
 
         const icon = document.createElement("div");
         icon.className = "subject-icon";
-        icon.textContent = "📘";
+        icon.textContent = "ðŸ“˜";
 
         const number = document.createElement("span");
         number.className = "subject-number";
@@ -660,14 +853,14 @@ function displaySubjects() {
         startText.textContent = "Start Learning";
 
         const arrow = document.createElement("span");
-        arrow.textContent = "→";
+        arrow.textContent = "â†’";
 
         bottom.append(startText, arrow);
 
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "subject-edit-btn";
-        editBtn.textContent = "✏️";
+        editBtn.textContent = "âœï¸";
         editBtn.title = "Edit Subject";
 
         editBtn.addEventListener("click", event => {
@@ -688,7 +881,7 @@ function displaySubjects() {
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
         deleteBtn.className = "subject-delete-btn";
-        deleteBtn.textContent = "🗑️";
+        deleteBtn.textContent = "ðŸ—‘ï¸";
         deleteBtn.title = "Delete Subject";
 
         deleteBtn.addEventListener("click", event => {
@@ -846,13 +1039,7 @@ safeListen(subjectList, "click", event => {
 safeListen(backBtn, "click", () => {
     studyPage?.classList.add("hidden");
     dashboard?.classList.remove("hidden");
-
-    dashboard?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
 });
-
 // =============================================
 // NOTES MANAGEMENT
 // =============================================
@@ -897,15 +1084,15 @@ function displayNotes() {
         const view = document.createElement("button");
         view.type = "button";
         view.className = "note-view-btn";
-        view.textContent = "👁 View";
+        view.textContent = "ðŸ‘ View";
         view.addEventListener("click", () => {
-            alert(`📘 ${note.title}\n\n${note.content}`);
+            alert(`ðŸ“˜ ${note.title}\n\n${note.content}`);
         });
 
         const edit = document.createElement("button");
         edit.type = "button";
         edit.className = "note-edit-btn";
-        edit.textContent = "✏️ Edit";
+        edit.textContent = "âœï¸ Edit";
         edit.addEventListener("click", () => {
             if (noteTitle) noteTitle.value = note.title;
             if (noteContent) noteContent.value = note.content;
@@ -922,7 +1109,7 @@ function displayNotes() {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "note-delete-btn";
-        remove.textContent = "🗑 Delete";
+        remove.textContent = "ðŸ—‘ Delete";
         remove.addEventListener("click", () => {
             if (!confirm("Delete this note?")) return;
 
@@ -1002,7 +1189,7 @@ safeListen(pdfUpload, "change", () => {
     card.className = "saved-note";
 
     const heading = document.createElement("h3");
-    heading.textContent = "📄 " + file.name;
+    heading.textContent = "ðŸ“„ " + file.name;
 
     const openButton = document.createElement("button");
     openButton.type = "button";
@@ -1276,7 +1463,7 @@ function displayGoals() {
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
         deleteBtn.className = "goal-delete-btn";
-        deleteBtn.textContent = "🗑️";
+        deleteBtn.textContent = "ðŸ—‘ï¸";
 
         deleteBtn.addEventListener("click", () => {
             dailyGoals.splice(index, 1);
@@ -1493,37 +1680,37 @@ function updateAchievements() {
 
     const achievements = [
         {
-            icon: "📚",
+            icon: "ðŸ“š",
             title: "First Subject",
             description: "Add your first study subject",
             unlocked: savedSubjects.length >= 1
         },
         {
-            icon: "📝",
+            icon: "ðŸ“",
             title: "Note Maker",
             description: "Save your first study note",
             unlocked: totalNotes >= 1
         },
         {
-            icon: "🎯",
+            icon: "ðŸŽ¯",
             title: "Goal Achiever",
             description: "Complete your first daily goal",
             unlocked: completedGoals >= 1
         },
         {
-            icon: "🔥",
+            icon: "ðŸ”¥",
             title: "3 Day Streak",
             description: "Study for 3 consecutive days",
             unlocked: streak >= 3
         },
         {
-            icon: "🏆",
+            icon: "ðŸ†",
             title: "10 Notes",
             description: "Create 10 study notes",
             unlocked: totalNotes >= 10
         },
         {
-            icon: "🌟",
+            icon: "ðŸŒŸ",
             title: "5 Subjects",
             description: "Add 5 study subjects",
             unlocked: savedSubjects.length >= 5
@@ -1561,7 +1748,7 @@ function updateAchievements() {
         const status = document.createElement("span");
         status.className = "achievement-status";
         status.textContent = achievement.unlocked
-            ? "Unlocked ✓"
+            ? "Unlocked âœ“"
             : "Locked";
 
         card.append(icon, title, description, status);
@@ -1598,7 +1785,7 @@ function refreshDashboardData() {
 // =============================================
 
 // =============================================
-// PART 3 — STUDY PLANNER
+// PART 3 â€” STUDY PLANNER
 // =============================================
 
 // DOM ELEMENTS
@@ -1642,12 +1829,178 @@ function savePlannerTasks() {
     saveStored("plannerTasks", plannerTasks);
 }
 
+// =============================================
+// LOAD PLANNER TASKS FROM DATABASE
+// =============================================
+// =============================================
+// ESCAPE PLANNER TEXT
+// =============================================
 
+function escapePlannerText(value) {
+    const characters = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    };
+
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+        return characters[character];
+    });
+}
+async function loadPlannerTasksFromDatabase() {
+    const studentId = localStorage.getItem("studentId");
+
+    if (!studentId) {
+        console.warn("Student ID not found.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/study-plans/${studentId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load planner tasks.");
+        }
+
+        const plans = await response.json();
+
+        plannerTasks = plans.map(plan => {
+            const oldTask = plannerTasks.find(
+                item => String(item.id) === String(plan.id)
+            );
+
+            return {
+                id: plan.id,
+                title: plan.task,
+                subject: plan.subject,
+                date: plan.study_date,
+                completed: plan.status === "Completed",
+                time: oldTask?.time || "",
+                duration: oldTask?.duration || 30,
+                priority: oldTask?.priority || "medium"
+            };
+        });
+
+        savePlannerTasks();
+        displayPlannerTasks();
+        updatePlannerStatistics();
+
+    } catch (error) {
+        console.error("Load planner tasks error:", error);
+        showMessage("Unable to load study tasks.", "error");
+    }
+}
+
+
+// =============================================
+// DISPLAY PLANNER TASKS
+// =============================================
+
+function displayPlannerTasks() {
+
+    if (!plannerTaskList) return;
+
+    const filter = plannerFilter?.value || "all";
+
+    const today = new Date();
+    const todayString = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    let filteredTasks = [...plannerTasks];
+
+    if (filter === "today") {
+        filteredTasks = filteredTasks.filter(
+            task => task.date === todayString
+        );
+    } else if (filter === "upcoming") {
+        filteredTasks = filteredTasks.filter(
+            task => task.date > todayString && !task.completed
+        );
+    } else if (filter === "completed") {
+        filteredTasks = filteredTasks.filter(
+            task => task.completed
+        );
+    }
+
+    filteredTasks.sort((a, b) =>
+        (a.date || "").localeCompare(b.date || "")
+    );
+
+    if (filteredTasks.length === 0) {
+        plannerTaskList.innerHTML = `
+            <div class="planner-empty-state">
+                <p>No tasks found.</p>
+                <span>Add a new study task to get started!</span>
+            </div>
+        `;
+        return;
+    }
+
+    plannerTaskList.innerHTML = filteredTasks.map(task => `
+        <div class="planner-task-card ${task.completed ? "completed" : ""}">
+
+            <div class="planner-task-info">
+                <h4>${escapePlannerText(task.title)}</h4>
+
+                <p>
+                    Subject: ${escapePlannerText(task.subject || "General Study")}
+                </p>
+
+                <p>
+                    Date: ${escapePlannerText(task.date || "")}
+                </p>
+
+                <p>
+                    ${task.time ? "Time: " + escapePlannerText(task.time) + " | " : ""}
+                    Duration: ${Number(task.duration) || 30} minutes
+                </p>
+
+                <span class="planner-task-status">
+                    ${task.completed ? "Completed" : "Pending"}
+                </span>
+            </div>
+
+            <div class="planner-task-actions">
+
+                <button
+                    type="button"
+                    class="complete-planner-task"
+                    data-action="complete"
+                    data-id="${task.id}">
+                    ${task.completed ? "Undo" : "Complete"}
+                </button>
+
+                <button
+                    type="button"
+                    data-action="edit"
+                    data-id="${task.id}">
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    class="delete-planner-task"
+                    data-action="delete"
+                    data-id="${task.id}">
+                    Delete
+                </button>
+
+            </div>
+        </div>
+    `).join("");
+    }
 // =============================================
 // ADD / UPDATE TASK
 // =============================================
 
-function handlePlannerSubmit(event) {
+async function handlePlannerSubmit(event) {
     if (event) {
         event.preventDefault();
     }
@@ -1658,6 +2011,7 @@ function handlePlannerSubmit(event) {
     }
 
     const title = plannerTitleInput.value.trim();
+
     const subject = plannerSubjectInput
         ? plannerSubjectInput.value.trim()
         : "";
@@ -1681,16 +2035,42 @@ function handlePlannerSubmit(event) {
         return;
     }
 
+    // UPDATE EXISTING TASK
     if (editingPlannerTaskId !== null) {
+
         const taskIndex = plannerTasks.findIndex(
-            task => task.id === editingPlannerTaskId
+            task => String(task.id) === String(editingPlannerTaskId)
         );
 
-        if (taskIndex !== -1) {
+        if (taskIndex === -1) {
+            showMessage("Task not found.", "error");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `http://127.0.0.1:5000/api/study-plans/${editingPlannerTaskId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        task: title,
+                        subject: subject || "General Study",
+                        study_date: date
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to update task in database.");
+            }
+
             plannerTasks[taskIndex] = {
                 ...plannerTasks[taskIndex],
                 title,
-                subject,
+                subject: subject || "General Study",
                 date,
                 time,
                 duration,
@@ -1698,25 +2078,55 @@ function handlePlannerSubmit(event) {
             };
 
             showMessage("Task updated successfully!");
+
+        } catch (error) {
+            console.error("Task update error:", error);
+            showMessage("Unable to update task in database.", "error");
+            return;
         }
 
         editingPlannerTaskId = null;
 
     } else {
-        const newTask = {
-            id: Date.now().toString(),
-            title,
-            subject,
-            date,
-            time,
-            duration,
-            priority,
-            completed: false,
-            createdAt: new Date().toISOString()
-        };
 
-        plannerTasks.push(newTask);
-        showMessage("New task added successfully!");
+        // ADD NEW TASK
+        const studentId = localStorage.getItem("studentId");
+
+        if (!studentId) {
+            showMessage("Student ID not found. Please login again.", "error");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/study-plans",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        student_id: Number(studentId),
+                        subject: subject || "General Study",
+                        task: title,
+                        study_date: date
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to save task to database.");
+            }
+
+            await loadPlannerTasksFromDatabase();
+
+            showMessage("New task saved successfully!");
+
+        } catch (error) {
+            console.error("Task save error:", error);
+            showMessage("Unable to save task. Check API server.", "error");
+            return;
+        }
     }
 
     savePlannerTasks();
@@ -1734,153 +2144,11 @@ function handlePlannerSubmit(event) {
 
 
 // =============================================
-// DISPLAY PLANNER TASKS
-// =============================================
-
-function displayPlannerTasks() {
-    if (!plannerTaskList) return;
-
-    const filterValue = plannerFilter
-        ? plannerFilter.value
-        : "all";
-
-    let filteredTasks = [...plannerTasks];
-
-    if (filterValue === "completed") {
-        filteredTasks = filteredTasks.filter(
-            task => task.completed
-        );
-    } else if (filterValue === "pending") {
-        filteredTasks = filteredTasks.filter(
-            task => !task.completed
-        );
-    }
-
-    filteredTasks.sort((a, b) => {
-        const dateComparison = a.date.localeCompare(b.date);
-
-        if (dateComparison !== 0) {
-            return dateComparison;
-        }
-
-        return (a.time || "").localeCompare(b.time || "");
-    });
-
-    if (filteredTasks.length === 0) {
-        plannerTaskList.innerHTML = `
-            <div class="planner-empty-state">
-                <p>No tasks found.</p>
-                <span>Add a new study task to get started!</span>
-            </div>
-        `;
-
-        updatePlannerStatistics();
-        return;
-    }
-
-    plannerTaskList.innerHTML = filteredTasks.map(task => {
-        const priority = task.priority || "medium";
-
-        return `
-            <div class="planner-task-card ${task.completed ? "completed" : ""}"
-                 data-task-id="${task.id}">
-
-                <div class="planner-task-info">
-
-                    <div class="planner-task-heading">
-                        <h3>${escapePlannerText(task.title)}</h3>
-
-                        <span class="planner-priority ${priority}">
-                            ${escapePlannerText(priority)}
-                        </span>
-                    </div>
-
-                    <p>
-                        ${escapePlannerText(task.subject || "General Study")}
-                    </p>
-
-                    <div class="planner-task-meta">
-                        <span>
-                            <i class="fas fa-calendar"></i>
-                            ${escapePlannerText(task.date)}
-                        </span>
-
-                        <span>
-                            <i class="fas fa-clock"></i>
-                            ${escapePlannerText(task.time || "Any time")}
-                        </span>
-
-                        <span>
-                            ${Number(task.duration) || 30} minutes
-                        </span>
-                    </div>
-
-                    <span class="planner-task-status">
-                        ${task.completed ? "Completed" : "Pending"}
-                    </span>
-
-                </div>
-
-                <div class="planner-task-actions">
-
-                    <button
-                        type="button"
-                        class="complete-planner-task"
-                        data-action="complete"
-                        data-id="${task.id}">
-                        ${task.completed ? "Undo" : "Complete"}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="edit-planner-task"
-                        data-action="edit"
-                        data-id="${task.id}">
-                        Edit
-                    </button>
-
-                    <button
-                        type="button"
-                        class="delete-planner-task"
-                        data-action="delete"
-                        data-id="${task.id}">
-                        Delete
-                    </button>
-
-                </div>
-
-            </div>
-        `;
-    }).join("");
-
-    updatePlannerStatistics();
-}
-
-
-// =============================================
-// ESCAPE HTML TEXT
-// =============================================
-
-function escapePlannerText(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return entities[char];
-    });
-}
-
-
-// =============================================
 // EDIT PLANNER TASK
 // =============================================
 
 function editPlannerTask(taskId) {
+
     const task = plannerTasks.find(
         item => String(item.id) === String(taskId)
     );
@@ -1925,27 +2193,43 @@ function editPlannerTask(taskId) {
     }
 }
 
-
 // =============================================
 // DELETE PLANNER TASK
 // =============================================
 
-function deletePlannerTask(taskId) {
+async function deletePlannerTask(taskId) {
     const confirmed = confirm(
         "Are you sure you want to delete this task?"
     );
 
     if (!confirmed) return;
 
-    plannerTasks = plannerTasks.filter(
-        task => String(task.id) !== String(taskId)
-    );
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/study-plans/${taskId}`,
+            {
+                method: "DELETE"
+            }
+        );
 
-    savePlannerTasks();
-    displayPlannerTasks();
-    updatePlannerStatistics();
+        if (!response.ok) {
+            throw new Error("Unable to delete task from database.");
+        }
 
-    showMessage("Task deleted successfully!");
+        plannerTasks = plannerTasks.filter(
+            task => String(task.id) !== String(taskId)
+        );
+
+        savePlannerTasks();
+        displayPlannerTasks();
+        updatePlannerStatistics();
+
+        showMessage("Task deleted successfully!");
+
+    } catch (error) {
+        console.error("Delete task error:", error);
+        showMessage("Unable to delete task from database.", "error");
+    }
 }
 
 
@@ -1953,24 +2237,53 @@ function deletePlannerTask(taskId) {
 // COMPLETE / UNDO TASK
 // =============================================
 
-function togglePlannerTask(taskId) {
+// =============================================
+// COMPLETE / UNDO TASK
+// =============================================
+
+async function togglePlannerTask(taskId) {
     const task = plannerTasks.find(
         item => String(item.id) === String(taskId)
     );
 
     if (!task) return;
 
-    task.completed = !task.completed;
+    const newStatus = task.completed ? "Pending" : "Completed";
 
-    savePlannerTasks();
-    displayPlannerTasks();
-    updatePlannerStatistics();
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/study-plans/${taskId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
 
-    showMessage(
-        task.completed
-            ? "Great! Task completed."
-            : "Task moved back to pending."
-    );
+        if (!response.ok) {
+            throw new Error("Unable to update task status.");
+        }
+
+        task.completed = newStatus === "Completed";
+
+        savePlannerTasks();
+        displayPlannerTasks();
+        updatePlannerStatistics();
+
+        showMessage(
+            task.completed
+                ? "Great! Task completed."
+                : "Task moved back to pending."
+        );
+
+    } catch (error) {
+        console.error("Task status update error:", error);
+        showMessage("Unable to update task status in database.", "error");
+    }
 }
 
 
@@ -2080,13 +2393,13 @@ displayPlannerTasks();
 updatePlannerStatistics();
 
 // =============================================
-// PART 4 — ADVANCED STUDY PLANNER
+// PART 4 â€” ADVANCED STUDY PLANNER
 // CALENDAR + WEEKLY SCHEDULE
 // =============================================
 
 
 // =============================================
-// PART 4 — ADVANCED STUDY PLANNER
+// PART 4 â€” ADVANCED STUDY PLANNER
 // MATCHED WITH YOUR INDEX.HTML
 // =============================================
 
@@ -2127,7 +2440,7 @@ function parseCalendarDate(dateString) {
 
 
 // =============================================
-// LEARNOVA AI — ADVANCED STUDY PLANNER
+// LEARNOVA AI â€” ADVANCED STUDY PLANNER
 // CALENDAR + WEEKLY SCHEDULE + SUBJECT DROPDOWN
 // =============================================
 
@@ -2263,7 +2576,7 @@ safeListen(calendarGrid, "click", function(event) {
                 ? selectedTasks.map(task => `
                     <p>
                         ${escapePlannerText(task.title)}
-                        — ${task.completed ? "Completed" : "Pending"}
+                        â€” ${task.completed ? "Completed" : "Pending"}
                     </p>
                 `).join("")
                 : "<p>No tasks planned for this date.</p>"
@@ -2360,7 +2673,7 @@ function displayWeeklySchedule() {
 
                                         <p>
                                             ${escapePlannerText(task.subject || "Study")}
-                                            ${task.time ? " • " + task.time : ""}
+                                            ${task.time ? " â€¢ " + task.time : ""}
                                         </p>
                                     </div>
 
@@ -2543,3 +2856,153 @@ if (!avatarNames[selectedAvatar]) {
 
 updateAvatarPreview(selectedAvatar);
 updateWelcomeAvatar(selectedAvatar);
+// =============================================
+// RESTORE LOGIN SESSION
+// =============================================
+
+const savedStudentId = localStorage.getItem("studentId");
+
+if (savedStudentId) {
+    const savedName = localStorage.getItem("studentName");
+    const savedEmail = localStorage.getItem("studentEmail");
+
+    updateStudentProfile(savedName, savedEmail);
+    showDashboard();
+}
+// =============================================
+// CUSTOM PROFILE PHOTO UPLOAD
+// =============================================
+const avatarMediaInput = $("avatarMediaInput");
+const mediaAvatarPreview = $("mediaAvatarPreview");
+
+let customAvatarImage = localStorage.getItem("customAvatarImage") || "";
+
+if (avatarMediaInput) {
+    avatarMediaInput.addEventListener("change", function () {
+        const file = this.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select an image file.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Please choose an image smaller than 5 MB.");
+            this.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            customAvatarImage = event.target.result;
+
+            mediaAvatarPreview.innerHTML = `
+                <img src="${customAvatarImage}"
+                     alt="Custom avatar preview"
+                     style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #a78bfa;">
+                <p>Photo selected successfully!</p>
+            `;
+
+            selectedAvatarName.textContent = "My Photo";
+            selectedAvatarPreview.innerHTML = `
+                <img src="${customAvatarImage}"
+                     alt="Custom avatar"
+                     style="width:110px;height:110px;object-fit:cover;border-radius:50%;">
+            `;
+
+            avatarOptions.forEach(item => item.classList.remove("active"));
+            selectedAvatar = "custom";
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+// Restore previously saved custom photo
+if (customAvatarImage && mediaAvatarPreview) {
+    mediaAvatarPreview.innerHTML = `
+        <img src="${customAvatarImage}"
+             alt="Saved custom avatar"
+             style="width:110px;height:110px;object-fit:cover;border-radius:50%;">
+    `;
+}
+
+// Save custom photo
+if (saveAvatarBtn) {
+    saveAvatarBtn.addEventListener("click", function () {
+        if (selectedAvatar === "custom" && customAvatarImage) {
+            localStorage.setItem("customAvatarImage", customAvatarImage);
+            localStorage.setItem("selectedAvatar", "custom");
+
+            const welcomeAvatar = $("welcomeAvatar");
+            if (welcomeAvatar) {
+                welcomeAvatar.innerHTML = `
+                    <img src="${customAvatarImage}"
+                         alt="My profile photo"
+                         style="width:48px;height:48px;object-fit:cover;border-radius:50%;">
+                `;
+            }
+
+            alert("Your profile photo has been saved!");
+        }
+    });
+}
+
+
+// RESTORE CUSTOM PHOTO AFTER PAGE RELOAD
+if (selectedAvatar === "custom" && customAvatarImage) {
+    if (selectedAvatarName) selectedAvatarName.textContent = "My Photo";
+
+    if (selectedAvatarPreview) {
+        selectedAvatarPreview.innerHTML = `<img src="${customAvatarImage}" alt="My Photo" style="width:110px;height:110px;object-fit:cover;border-radius:50%;">`;
+    }
+
+    if ($("welcomeAvatar")) {
+        $("welcomeAvatar").innerHTML = `<img src="${customAvatarImage}" alt="My Photo" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
+    }
+
+    if (mediaAvatarPreview) {
+        mediaAvatarPreview.innerHTML = `<img src="${customAvatarImage}" alt="My Photo" style="width:110px;height:110px;object-fit:cover;border-radius:50%;">`;
+    }
+
+    avatarOptions.forEach(item => item.classList.remove("active"));
+}
+
+// =============================================
+// APPLY CUSTOM PHOTO TO ALL PROFILE AVATARS
+// =============================================
+function renderCustomAvatarEverywhere() {
+    if (!customAvatarImage) return;
+
+    const imageHTML = `
+        <img src="${customAvatarImage}" alt="My Profile"
+             style="width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;display:block;">
+    `;
+
+    ["welcomeAvatar", "profileAvatar", "topbarAvatar"].forEach(id => {
+        const element = $(id);
+        if (element) {
+            element.innerHTML = imageHTML;
+            element.style.overflow = "hidden";
+            element.style.borderRadius = "50%";
+        }
+    });
+}
+
+// Apply after custom photo is saved
+if (saveAvatarBtn) {
+    saveAvatarBtn.addEventListener("click", function () {
+        if (selectedAvatar === "custom" && customAvatarImage) {
+            renderCustomAvatarEverywhere();
+        }
+    });
+}
+
+// Restore photo after page reload
+if (localStorage.getItem("selectedAvatar") === "custom") {
+    renderCustomAvatarEverywhere();
+}
+
